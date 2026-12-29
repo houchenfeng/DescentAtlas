@@ -42,7 +42,9 @@
     coverage:[coverageTypes,['All coverage','不限覆盖率']],source:[sourceTypes,['All sources','全部来源']]
   };
   const state = {domain:['real','sim'].includes(params.get('domain'))?params.get('domain'):'',
-    mission:'',status:'',coverage:'',source:'',q:(params.get('q')||'').slice(0,160), page:parseInt(params.get('page'),10)||1};
+    mission:'',status:'',coverage:'',source:'',sequence:(params.get('sequence')||'').slice(0,160),
+    clip:(params.get('clip')||'').slice(0,160),uid:(params.get('uid')||'').trim().slice(0,160),
+    q:params.get('uid')?'':(params.get('q')||'').slice(0,160),focus:(params.get('focus')||'').slice(0,160),page:parseInt(params.get('page'),10)||1};
   for(const [k,[dict]] of Object.entries(selectDefs)){
     const v=params.get(k);
     if(Object.hasOwn(dict,v))state[k]=v;
@@ -60,7 +62,7 @@
   const query = (current=false) => {
     const u=new URLSearchParams();
     if(zh||params.has('lang'))u.set('lang',zh?'zh':'en');
-    if(current&&selected!=null)u.set('q',frames[selected].uid);
+    if(current&&selected!=null)u.set('uid',frames[selected].uid);
     else for(const key of Object.keys(state)) {
       if(key==='page'&&state.page===1)continue;
       if(state[key]!=='' )u.set(key,state[key]);
@@ -69,6 +71,13 @@
   };
   function sync(){
     try { history.replaceState(null,'',location.pathname+query()); } catch {}
+  }
+  function moreFilters(visible){
+    $('search-form').classList.toggle('filters-open',visible);
+    $('more-filters').setAttribute('aria-expanded',String(visible));
+  }
+  function leaveExactFrame(){
+    if(state.uid){state.uid='';$('q').value=state.q;}
   }
   function options(){
     for(const [name,[dict,first]] of Object.entries(selectDefs)){
@@ -82,6 +91,7 @@
       }
       el.value=state[name];
     }
+    trackOptions();
     for(const el of all('[data-domain]'))el.setAttribute('aria-pressed',String(el.dataset.domain===state.domain));
   }
   function translate(){
@@ -109,7 +119,119 @@
   const codeIcon = name => '<svg class="ic" aria-hidden="true"><use href="#'+name+'"/></svg>';
   const bar = f => '<span class="bar-bg"><i style="width:'+(100*f)+'%"></i></span>';
   const map = (m,k) => m[k]?t(...m[k]):k;
+  // Keep catalogue row indices intact. They also address the packed 96-byte digest rows.
+  const streams=new Map(), clips=new Map(), uidRows=new Map();
+  const gates={
+    order_only:['Frame order only','仅按帧序'],
+    instrument_time:['Instrument time','仪器时标'],
+    sim_time:['Simulation time','仿真时标']
+  };
+  let ordered=[], clipsReady=false;
+  function prepareSequences(){
+    frames.forEach((r,i)=>{
+      const key=r.uid.toLowerCase();
+      if(uidRows.has(key)||!Number.isSafeInteger(Number(r.order)))throw Error('Invalid observation identity');
+      uidRows.set(key,i);
+      if(!streams.has(r.sequence))streams.set(r.sequence,{id:r.sequence,mission:r.mission,domain:r.domain,rows:[]});
+      streams.get(r.sequence).rows.push(i);
+    });
+    for(const stream of streams.values()){
+      stream.rows.sort((a,b)=>Number(frames[a].order)-Number(frames[b].order));
+      stream.rows.forEach((i,pos)=>{frames[i].streamIndex=pos});
+      ordered.push(...stream.rows);
+    }
+    // A missing or mismatched optional clip asset should leave the 41-column catalogue usable.
+    try{
+      const asset=window.DescentAtlasClips;
+      if(!Array.isArray(asset)||asset.length!==147)throw Error('Missing clip index');
+      const assigned=new Map();
+      for(const [id,sequence,first,last,firstUID,lastUID,gate] of asset){
+        const stream=streams.get(sequence), firstRow=frames[uidRows.get(firstUID.toLowerCase())];
+        const length=last-first+1;
+        if(!stream||!firstRow||firstRow.sequence!==sequence||clips.has(id)||length<5||!gates[gate])throw Error('Invalid clip');
+        const clip={id,sequence,first,last,length,gate,mission:stream.mission,domain:stream.domain};
+        for(let offset=0;offset<length;offset++){
+          const i=stream.rows[firstRow.streamIndex+offset], frame=frames[i];
+          if(!frame||Number(frame.order)!==first+offset||assigned.has(i)||
+             (offset===0&&frame.uid!==firstUID)||(offset===length-1&&frame.uid!==lastUID))throw Error('Unexpected clip boundaries');
+          assigned.set(i,clip);
+        }
+        clips.set(id,clip);
+      }
+      if(assigned.size!==12348)throw Error('Unexpected clip membership');
+      for(const [i,clip]of assigned)frames[i].clip=clip;
+      clipsReady=true;
+    }catch{clips.clear()}
+  }
+  const allowed = item => item&&(!state.domain||item.domain===state.domain)&&(!state.mission||item.mission===state.mission);
+  function reconcileTracks(){
+    if(state.sequence&&!allowed(streams.get(state.sequence)))state.sequence='';
+    const c=clips.get(state.clip);
+    if(state.clip&&state.clip!=='all'&&(!allowed(c)||(state.sequence&&c.sequence!==state.sequence)))state.clip='';
+  }
+  function grouped(el,items,selected,label){
+    const groups=new Map();
+    for(const item of items){
+      if(!groups.has(item.mission)){
+        const group=document.createElement('optgroup');group.label=map(missions,item.mission);
+        el.append(group);groups.set(item.mission,group);
+      }
+      groups.get(item.mission).append(new Option(label(item),item.id));
+    }
+    if(selected&&![...el.options].some(opt=>opt.value===selected)){
+      el.add(new Option(t('Unavailable · ','不可用 · ')+selected,selected));
+    }
+    el.value=selected;
+    el.title=el.selectedOptions[0].textContent;
+  }
+  function trackOptions(){
+    if(!ready)return;
+    const list=[...streams.values()].filter(allowed);
+    const set=[...clips.values()].filter(c=>allowed(c)&&(!state.sequence||c.sequence===state.sequence));
+    const seq=$('sequence'),clip=$('clip');
+    seq.replaceChildren(new Option(t('All streams','全部相机序列')+' · '+fmt(list.length),''));
+    grouped(seq,list,state.sequence,s=>s.id+' · '+fmt(s.rows.length));
+    clip.replaceChildren(new Option(t('All observations','不限片段归属'),''),
+      new Option(t('All continuous clips','全部连续片段')+' · '+fmt(set.length),'all'));
+    grouped(clip,set,state.clip,c=>c.id+' · '+fmt(c.length));
+    clip.disabled=$('only-clips').disabled=!clipsReady;
+    $('only-clips').setAttribute('aria-pressed',String(Boolean(state.clip)));
+    const active=clips.get(state.clip);
+    $('clip-link').href=clipUrl(active);
+    $('clip-link').querySelector('span').textContent=active?t('View clip','查看本段'):t('Browse clips','浏览片段');
+    const note=$('track-note');
+    note.hidden=false;
+    if(!clipsReady)note.textContent=t('Clip index unavailable. Restore assets/sequence-members.js to enable clip selection.','片段索引不可用，请补齐 assets/sequence-members.js。');
+    else if(active)note.textContent=active.sequence+'  /  '+fmt(active.length)+t(' frames · ',' 帧 · ')+map(gates,active.gate)+t(' · Increasing acquisition order',' · 按原始采集顺序排列');
+    else if(state.clip==='all')note.textContent=fmt(set.length)+t(' clips before frame filters. Rows within each stream follow acquisition order.',' 个连续片段可供筛选。各相机序列按原始帧序排列。');
+    else if(state.sequence&&streams.has(state.sequence))note.textContent=t('Sorted by numeric frame order in this camera stream.','按该相机序列的原始帧序从小到大排列。');
+    else note.hidden=true;
+  }
+  function clipUrl(clip){
+    return './sequences.html?'+(clip?'clip='+encodeURIComponent(clip.id)+'&':'')+'lang='+(zh?'zh':'en');
+  }
+  function browseUrl(key,id,r,offset){
+    return './catalogue.html?'+key+'='+encodeURIComponent(id)+'&lang='+(zh?'zh':'en')+
+      '&page='+(Math.floor(offset/size)+1)+'&focus='+encodeURIComponent(r.uid);
+  }
+  function sampleFor(uid){
+    if(uid==='CE6/1_0416')return 'DescentAtlas-Real-CE6';
+    if(uid==='M20/M20_RDC_03240')return 'DescentAtlas-Real-M20';
+    if(/^SIM\/SIM_L17b_PORT_03[234]$/.test(uid))return 'DescentAtlas-Sim-L17b';
+    if(/^SIM\/SIM_MPHX_PORT_02[456]$/.test(uid))return 'DescentAtlas-Sim-MPHX';
+    return '';
+  }
+  function clipDetail(r){
+    const c=r.clip;
+    if(!c)return '';
+    const pos=Number(r.order)-c.first;
+    return '<div class="clip-detail"><a class="clip-id" href="'+escape(clipUrl(c))+'">'+mono(c.id)+codeIcon('out')+'</a>'+
+      '<div><span>'+t('Frame ','第 ')+fmt(pos+1)+' / '+fmt(c.length)+t(' · ',' 帧 · ')+map(gates,c.gate)+'</span>'+
+      '<a class="link clip-frames" href="'+escape(browseUrl('clip',c.id,r,pos))+'">'+t('Show clip frames','本段全部帧')+'</a></div></div>';
+  }
   function match(r,words){
+    if(state.sequence&&state.sequence!==r.sequence)return false;
+    if(state.clip&&(!r.clip||(state.clip!=='all'&&state.clip!==r.clip.id)))return false;
     if(state.domain&&state.domain!==r.domain)return false;
     if(state.mission&&state.mission!==r.mission)return false;
     if(state.source&&state.source!==r.asset_level)return false;
@@ -122,7 +244,7 @@
     if(c==='partial'){if(!r.fraction||r.fraction===1)return false;}
     else if(c==='0'){if(r.fraction!==0)return false;}
     else if(c&&r.fraction<Number(c)/100)return false;
-    return words.every(w=>r.search.includes(w));
+    return words.every(w=>r.search.includes(w)||r.clip?.id.toLowerCase()===w);
   }
   function statusLabel(r){
     if(r.domain==='sim')return t('Rendered pair','仿真配对');
@@ -141,7 +263,7 @@
     const r=frames[selected],sim=r.domain==='sim',geo=r.geometry;
     const yes=t('Yes','有'),no=t('No','无');
     const values=[
-      [t('Stream','相机序列'),mono(r.sequence)],
+      [t('Stream','相机序列'),'<a class="stream-id" href="'+escape(browseUrl('sequence',r.sequence,r,r.streamIndex))+'">'+mono(r.sequence)+'</a>'],
       [t('Sensor','相机'),mono(r.sensor)+' · '+r.width+' × '+r.height],
       [t('Frame order','序列序号'),mono(r.order)],
       [t('Window','进近窗口'),r.window?t('In window','窗口内'):t('Outside','窗口外')],
@@ -157,9 +279,10 @@
     const original=sim?'':link(r.archive_url,t('Archive file','归档文件'));
     const region=r.source_parent_roi?t('Source rectangle','来源区域')+' '+mono(r.source_parent_roi):'';
     const fr=r.source_frame?t('Media frame','媒体帧')+' '+mono(r.source_frame):'';
-    const sample=r.uid==='M20/M20_RDC_03240'?'DescentAtlas-Real-M20':/^SIM\/SIM_MPHX_PORT_02[456]$/.test(r.uid)?'DescentAtlas-Sim-MPHX':'';
+    const sample=sampleFor(r.uid);
     root.innerHTML='<div class="picked-line"><span>'+t('FRAME DETAILS','观测详情')+'</span><a class="permalink" href="./catalogue.html'+escape(query(true))+'">'+t('Frame link','单帧链接')+codeIcon('out')+'</a><button type="button" id="close-detail" aria-label="'+t('Close details','收起详情')+'">'+codeIcon('close')+'</button></div>'+
       '<h2 id="selected-id">'+escape(r.uid)+'</h2><p class="lead-info">'+escape(map(missions,r.mission))+' · '+escape(zh?bodies[r.body]:r.body)+' · '+escape(statusLabel(r))+'</p>'+
+      clipDetail(r)+
       '<div class="cover-block"><div class="cover-title"><span>'+t('Valid depth','有效深度覆盖')+'</span><strong>'+escape(percent(r.fraction))+'</strong></div>'+bar(r.fraction)+
       '<p>'+fmt(+r.valid_px)+' / '+fmt(r.width*r.height)+' '+t('pixels','像素')+'</p></div>'+
       '<dl class="properties">'+values.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
@@ -190,7 +313,7 @@
     const start=(state.page-1)*size,rows=matched.slice(start,start+size);
     $('dock').append($('record'));
     if(auto||!rows.includes(selected)){
-      const focus=state.q.trim().toLowerCase();
+      const focus=(state.uid||state.focus||state.q).trim().toLowerCase();
       const exact=focus?rows.find(i=>frames[i].uid.toLowerCase()===focus):undefined;
       selected=exact??(small.matches&&rows.length!==1?null:(rows[0]??null));
     }
@@ -201,7 +324,8 @@
       btn.setAttribute('aria-controls','record');
       const c=r.geometry?'ok':r.window?'warning':'';
       const windowName=r.domain==='sim'?t('Simulation','仿真'):r.window?t('In window','窗口内'):t('Outside','窗口外');
-      btn.innerHTML='<span>'+mono(r.uid)+'<small>'+escape(r.sequence)+'</small></span><span><b>'+escape(r.sensor)+'</b><small>'+r.width+' × '+r.height+'</small></span>'+
+      const detailLine=state.clip==='all'&&r.clip ? escape(r.clip.id) : r.clip&&state.clip ? t('Frame ','第 ')+fmt(Number(r.order)-r.clip.first+1)+' / '+fmt(r.clip.length)+t('',' 帧') : escape(r.sequence);
+      btn.innerHTML='<span>'+mono(r.uid)+'<small>'+detailLine+'</small></span><span><b>'+escape(r.sensor)+'</b><small>'+r.width+' × '+r.height+'</small></span>'+
         '<span class="state '+c+'"><b>'+escape(statusLabel(r))+'</b><small>'+windowName+'</small></span>'+
         '<span class="percent">'+escape(percent(r.fraction))+bar(r.fraction)+'</span>'+codeIcon('next');
       btn.onclick=()=>{
@@ -242,22 +366,30 @@
   function filter(reset=true){
     if(!ready)return;
     for(const id of Object.keys(selectDefs))$(id).title=$(id).selectedOptions[0].textContent;
-    if(reset)state.page=1;
+    const activeCount=Object.keys(selectDefs).filter(k=>state[k]).length;
+    $('more-filters').querySelector('span').dataset.count=String(activeCount);
+    $('more-filters').toggleAttribute('data-active',activeCount>0);
+    if(reset){state.page=1;state.focus='';}
     const words=state.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     matched=[];
-    for(let i=0;i<frames.length;i++)if(match(frames[i],words))matched.push(i);
+    const pool=state.uid?[uidRows.get(state.uid.toLowerCase())]:ordered;
+    for(const i of pool)if(i!==undefined&&match(frames[i],words))matched.push(i);
+    if(state.focus){
+      const pos=matched.indexOf(uidRows.get(state.focus.toLowerCase()));
+      if(pos>=0)state.page=1+Math.floor(pos/size);else state.focus='';
+    }
     render();
   }
   function navigate(n){
     if(!Number.isFinite(n))n=state.page;
-    state.page=Math.round(n);render();
+    state.focus='';state.page=Math.round(n);render();
     $('results').focus({preventScroll:true});
     $('results').scrollIntoView({block:'start',behavior:'instant'});
   }
   function clear(){
-    state.domain='';state.q='';$('q').value='';
+    state.domain='';state.q='';state.uid='';state.clip='';state.sequence='';$('q').value='';
     for(const field of Object.keys(selectDefs))state[field]='';
-    options();filter();$('q').focus();
+    moreFilters(false);options();filter();$('q').focus();
   }
   function language(){
     zh=!zh;params.set('lang',zh?'zh':'en');
@@ -313,11 +445,20 @@
   }
   function init(){
     $('language').onclick=language;
-    $('q').value=state.q;
-    $('q').oninput=()=>{state.q=$('q').value;filter()};
-    $('search-form').onsubmit=e=>{e.preventDefault();state.q=$('q').value;filter()};
-    for(const b of all('[data-domain]'))b.onclick=()=>{state.domain=b.dataset.domain;reconcile();options();filter()};
-    for(const key of Object.keys(selectDefs))$(key).onchange=()=>{state[key]=$(key).value;filter()};
+    moreFilters(Object.keys(selectDefs).some(key=>state[key]));
+    $('more-filters').onclick=()=>moreFilters(!$('search-form').classList.contains('filters-open'));
+    $('q').value=state.uid||state.q;
+    $('q').oninput=()=>{state.uid='';state.q=$('q').value;filter()};
+    $('search-form').onsubmit=e=>{e.preventDefault();if(!state.uid)state.q=$('q').value;filter()};
+    for(const b of all('[data-domain]'))b.onclick=()=>{state.domain=b.dataset.domain;reconcile();reconcileTracks();options();filter()};
+    for(const key of Object.keys(selectDefs))$(key).onchange=()=>{
+      state[key]=$(key).value;
+      if(key==='mission'){reconcileTracks();trackOptions()}
+      filter();
+    };
+    $('sequence').onchange=()=>{leaveExactFrame();state.sequence=$('sequence').value;reconcileTracks();trackOptions();filter()};
+    $('clip').onchange=()=>{leaveExactFrame();state.clip=$('clip').value;trackOptions();filter()};
+    $('only-clips').onclick=()=>{leaveExactFrame();state.clip=state.clip?'':'all';trackOptions();filter()};
     $('clear').onclick=clear;$('reset').onclick=clear;
     $('prev').onclick=()=>navigate(state.page-1);
     $('forward').onclick=()=>navigate(state.page+1);
@@ -345,7 +486,12 @@
       r.search=[r.uid,r.sequence,r.sensor,r.product_id,r.source_file,r.mission,r.body,r.site].join(' ').toLowerCase();
       return r;
     });
-    ready=true;filter(false);$('loading').hidden=true;$('workspace').hidden=false;
+    prepareSequences();
+    ready=true;trackOptions();filter(false);$('loading').hidden=true;$('workspace').hidden=false;
+    if(selected!==null&&(state.uid||state.focus)){
+      const anchor=small.matches?$('row-'+selected):$('results');
+      anchor.scrollIntoView({block:'start',behavior:'instant'});
+    }
   }
   start().catch(showError);
 })();

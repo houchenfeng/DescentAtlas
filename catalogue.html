@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frame catalogue · DescentAtlas</title>
-<meta name="description" content="Find a spacecraft descent frame by UID, check depth and camera pose availability, locate source records and export selected DescentAtlas metadata.">
+<meta name="description" content="Find a frame by UID, explore 147 continuous descent clips in acquisition order, inspect pose and depth coverage and export DescentAtlas metadata.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./catalogue.css">
 <script defer src="./assets/catalogue-data.js"></script>
+<script defer src="./assets/sequence-members.js"></script>
 <script defer src="./catalogue.js"></script>
 </head>
 <body class="cat">
@@ -33,7 +34,7 @@
  <section class="cat-intro">
   <div><p class="eyebrow mission-id"><span class="tick"></span><span data-zh="逐帧元数据">Observation metadata</span><b>V1.0</b></p>
    <h1 data-zh="逐帧目录">Frame catalogue</h1>
-   <p data-zh="查询 24,504 幅影像的元数据。可下载完整目录和实拍、仿真样例，完整影像与深度库另存。">Search 24,504 observations. The public release includes the full metadata catalogue and two samples. Images and depth arrays are separate.</p>
+   <p data-zh="检索 24,504 幅观测，或按原始采集顺序查看 147 个连续下降片段。可下载完整元数据目录和月球、火星的实拍与仿真样例。">Search 24,504 observations or follow 147 continuous descents in acquisition order. Download the metadata catalogue or explore flight and simulated samples from the Moon and Mars.</p>
   </div>
   <a class="btn solid" href="./downloads/DescentAtlas-v1.0-catalog.zip" download><svg class="ic" aria-hidden="true"><use href="#download-icon"/></svg><span data-zh="下载完整目录">Full catalogue</span><small>ZIP · 3 MB</small></a>
  </section>
@@ -52,14 +53,24 @@
      <button type="button" data-domain="real" aria-pressed="false" data-zh="实拍">Flight</button>
      <button type="button" data-domain="sim" aria-pressed="false" data-zh="仿真">Simulation</button>
     </div>
+    <button type="button" id="more-filters" aria-expanded="false" aria-controls="advanced"><span data-zh="筛选">Filters</span><svg class="ic" aria-hidden="true"><use href="#next"/></svg></button>
    </div>
-   <div class="filter-line">
+   <div class="filter-line" id="advanced">
     <label><span data-zh="任务">Mission</span><select id="mission"></select></label>
     <label><span data-zh="配对状态">Pairing</span><select id="status"></select></label>
     <label><span data-zh="深度覆盖率">Depth coverage</span><select id="coverage"></select></label>
     <label><span data-zh="影像来源">Image source</span><select id="source"></select></label>
-    <button type="button" id="reset" data-zh="重置筛选">Reset filters</button>
    </div>
+   <div class="filter-line track-line">
+    <label><span data-zh="原始相机序列">Camera stream</span><select id="sequence"></select></label>
+    <label><span data-zh="连续下降片段">Continuous descent</span><select id="clip"></select></label>
+    <div class="clip-tools">
+     <button type="button" id="reset" data-zh="重置筛选">Reset filters</button>
+     <button type="button" id="only-clips" aria-pressed="false" data-zh="仅看片段内帧">Clips only</button>
+     <a id="clip-link" class="link" href="./sequences.html"><span data-zh="浏览片段">Browse clips</span><svg class="ic" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+   </div>
+   <p id="track-note" class="track-note" hidden></p>
   </form>
   <div class="cat-report" id="results" tabindex="-1">
    <div role="status" aria-live="polite"><strong id="count"></strong> <span id="count-noun" data-zh="条记录">records</span><span id="subtotal"></span></div>
@@ -83,6 +94,7 @@
    <div id="dock"><aside id="record" aria-labelledby="selected-id" hidden></aside></div>
   </div>
   <div class="notes">
+   <p><strong data-zh="连续下降片段">Continuous descents</strong> <span data-zh="147 段共 12,348 帧。每段来自同一相机，至少 5 帧，主深度覆盖率均不低于 50%，光轴深度中位数及位置指标逐帧下降。仅有帧序的片段不可用于推断速度。">The 147 clips contain 12,348 frames. Each has at least five successive frames from one camera, at least 50% depth coverage and decreasing median depth and position measure. Order-only clips cannot establish speed.</span></p>
    <p><strong data-zh="窗口与几何">Window and geometry</strong> <span data-zh="“配对”指进近窗口内同时有位姿和至少一个有效深度像素。窗口外即便有几何，也单独计数。仿真深度由已知场景渲染。">A paired frame is inside the approach window and has a pose and at least one valid depth pixel. Geometry outside the window is counted separately. Rendered views use known scenes.</span></p>
    <p><strong data-zh="深度覆盖率">Depth coverage</strong> <span data-zh="覆盖率按主深度有效像素占整幅像素的比例计算。实拍位姿与参考地形可能共享控制点，覆盖率仅表示可用范围。">Coverage is the fraction of all pixels with valid primary depth. Flight poses and terrain can share control observations. Coverage measures availability.</span></p>
   </div>

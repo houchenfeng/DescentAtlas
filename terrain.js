@@ -1,10 +1,16 @@
 "use strict";
-// DescentAtlas • Mars 2020 RDC 03240. All vertices are back-projected camera rays.
-// XYZ is expressed in the fitted tangent frame. Vertical gain affects display only.
-(async function(){
+// Measured CE6 LCAM and M20 RDC grids. The display rotates a 3D surface.
+// Heights are relative to a fitted plane, and the gain changes only the display.
+(() => {
  const $=id=>document.getElementById(id);
- const c=$('surface'),box=$('scene'),m=window.atlasRelief;
- if(!('DecompressionStream' in window)||!m||!window.inflatePreview){c.hidden=true;return}
+ const box=$('scene'),initial=$('surface');
+ let activeCanvas=initial, serial=0;
+ const panels={change6:initial,jezero:initial.cloneNode(false)};
+ panels.jezero.removeAttribute('id'); panels.jezero.hidden=true;
+ box.insertBefore(panels.jezero,initial);
+ const engines={};
+ async function engine(c,m) {
+ if(!('DecompressionStream' in window)||!m||!window.inflatePreview) throw Error('Static preview');
  const inflate=window.inflatePreview;
  const [pos,idx,rgb,uv]=await Promise.all([m.xyz,m.tri,m.rgb,m.uv].map(inflate));
  const xyz=new Int16Array(pos),tri=new Int32Array(idx),photo=new Uint8Array(rgb),steps=new Uint16Array(uv);
@@ -124,6 +130,7 @@
  let render=gl?gpu():software;
  function draw(){
   pending=0;
+  if(c!==activeCanvas)return;
   const width=box.clientWidth,height=box.clientHeight;if(width<1||height<1)return;
   const ratio=drag && !gl ? .8:Math.min(2.4,1760/width,1350/height);
   const W=Math.round(width*ratio),H=Math.round(height*ratio);
@@ -175,10 +182,10 @@
   yaw+=e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0;
   tilt=cap(tilt+(e.key==='ArrowDown'?-d:e.key==='ArrowUp'?d:0),.12,Math.PI*.5);request();
  });
- $('texture').onclick=()=>swap(!tex);$('reset').onclick=reset;
- $('amp').onchange=()=>{gain=Number($('amp').value);request()};
+
  const controls=document.querySelector('.terrain-controls');
  function visible(ok){
+  if(c!==activeCanvas)return;
   c.hidden=!ok;$('poster').hidden=ok;$('amp').disabled=!ok;
   for (const el of [controls,$('ruler'),$('instructions')])el.hidden=!ok;
  }
@@ -186,9 +193,42 @@
   c.addEventListener('webglcontextlost',e=>{e.preventDefault();visible(false)});
   c.addEventListener('webglcontextrestored',()=>{render=gpu();draw();visible(true)});
  }
- draw();visible(true);
- new ResizeObserver(request).observe(box);
-})().catch(()=>{
- document.getElementById('surface').hidden=true;
- document.getElementById('poster').hidden=false;
-});
+ const observer=new ResizeObserver(request);observer.observe(box);
+ return function activate(){
+    $('texture').onclick=()=>swap(!tex);
+    $('reset').onclick=reset;
+    $('amp').onchange=()=>{gain=Number($('amp').value);request()};
+    $('amp').value=String(gain);swap(tex);draw();visible(true);
+ };
+ }
+ function presentStatic(){
+   activeCanvas.hidden=true;$('poster').hidden=false;$('amp').disabled=true;
+   for(const el of [document.querySelector('.terrain-controls'),$('ruler'),$('instructions')])el.hidden=true;
+   $('rgb-key').hidden=true;$('relief-key').hidden=false;
+   document.querySelector('.leg>span:first-child').hidden=false;
+ }
+ async function pick(id){
+  const tok=++serial,moon=id==='change6',canvas=panels[id];
+  if(!canvas)return;
+  const label=activeCanvas.getAttribute('aria-label');
+  activeCanvas.hidden=true;activeCanvas.removeAttribute('id');
+  activeCanvas=canvas;canvas.id='surface';canvas.setAttribute('aria-label',label);
+  $('poster').src=moon?'./assets/moon-relief.png':'./assets/relief.png';
+  $('poster').alt=moon?'Chang’e 6 · LCAM-1 · 0416':'Mars 2020 · RDC · 03240';
+  $('scene').dataset.world=moon?'Moon':'Mars';
+  $('legend-low').textContent=moon?'−0.78':'−10.7';
+  $('legend-high').textContent=moon?'+0.35 m':'+9.6 m';
+  $('amp').value=moon?'4':'8';
+  document.querySelectorAll('button[data-world]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.world===id)));
+  document.querySelectorAll('[data-world-id]').forEach(el=>el.hidden=el.dataset.worldId!==id);
+  presentStatic();
+  try{
+    if(!engines[id]) engines[id]=engine(canvas,moon?window.moonRelief:window.atlasRelief);
+    const activate=await engines[id];
+    if(serial===tok)activate();
+  }catch(e){if(serial===tok)presentStatic()}
+ }
+ window.setAtlasSurface=pick;
+ for(const b of document.querySelectorAll('button[data-world]'))b.onclick=()=>{const id=b.dataset.world;pick(id);window.pickAtlasFrame(id,false)};
+ pick('change6');
+})();

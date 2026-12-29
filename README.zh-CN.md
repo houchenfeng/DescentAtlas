@@ -1,62 +1,77 @@
 # DescentAtlas
 
-**面向多天体下降深度与相机位姿估计的真实与仿真数据集**
+**月球下降、火星着陆与小行星采样进近的影像、深度和相机位姿**
 
-[English](README.md) · [论文与附录](paper/DescentAtlas.pdf) · [逐帧目录](downloads/DescentAtlas-v1.0-catalog.zip) · [实拍样例](downloads/DescentAtlas-Real-M20.zip) · [仿真样例](downloads/DescentAtlas-Sim-MPHX.zip) · [引用条目](paper/DescentAtlas.bib)
+[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [下降序列](https://houchenfeng.github.io/DescentAtlas/sequences.html?lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [英文说明](README.md)
 
-![DescentAtlas 1.0 项目页和火星 2020 第 03240 帧的杰泽罗陨石坑三维起伏图](assets/overview.jpg)
+![嫦娥六号降落相机 0416 帧的月面局部起伏与任务概览](assets/overview.jpg)
 
-DescentAtlas 以观测编号 `uid` 关联影像、相机、下降阶段、几何参考和来源记录。全库有 24,504 幅影像，来自 115 条相机序列。同步双目按左右相机分别计数。实拍参考和仿真几何分别评价。
+从[嫦娥六号接近月背](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=CE6_M1_0401-0415&lang=zh)到[毅力号进入杰泽罗撞击坑](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=M20_RDC_02990-03971&lang=zh)，使用原始观测标识 `uid` 关联每帧的相机、深度、位姿、时标和来源。全库保留原始记录，另建专用于连续下降评测的子集。
 
-| 子集 | 影像 | 相机序列 | 进近窗口内 | 窗口内配对 | 评价候选 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 10 项真实任务 | 19,750 | 63 | 15,693 | 14,800 | 13,321 |
-| 39 次仿真飞行 | 4,754 | 52 | 4,754 | 4,754 | 4,754 |
+| 来源 | 全部影像 | 独立评测片段 | 片段内影像 |
+| --- | ---: | ---: | ---: |
+| 月球 · 嫦娥三至六号、SLIM、蓝色幽灵一号 | 13,458 | 57 | 3,927 |
+| 火星 · 毅力号、好奇号 | 5,358 | 31 | 3,486 |
+| 小天体 · 隼鸟二号、OSIRIS-REx | 934 | 7 | 181 |
+| 仿真 · 月球、火星、丝川和爱神星 | 4,754 | 52 | 4,754 |
+| **总计** | **24,504** | **147** | **12,348** |
 
-十项真实任务包括嫦娥三号、四号、五号、六号、SLIM、蓝色幽灵一号、火星 2020、火星科学实验室（好奇号）、隼鸟二号和 OSIRIS-REx。仿真场景使用月球、火星、丝川和爱神星地形，共 3,506 个时刻，包含 1,248 对同步双目。
+115 条源相机流包含多种阶段。19,750 帧实拍中，15,693 帧位于进近窗口，14,800 帧具有位姿和至少一个有效深度像素。经过连续性与下降趋势筛选，7,594 帧实拍可用于逐段比较。39 次仿真飞行对应 3,506 个时刻，含 1,248 对同步双目观测。划分数据时保持原分组。
 
-## 浏览和下载
+## 如何看不同天体
 
-解压网站仓库后，双击 [index.html](index.html) 并切换为中文。桌面端可拖动或用方向键旋转三维地形。切换实拍和仿真样例后，可在原视场影像与深度图上查询同一像素。还可以用[逐帧查询页](catalogue.html)按任务、配对、来源或有效覆盖率筛选和导出 CSV。交互功能需要支持 JavaScript 与 `DecompressionStream` 的现代浏览器。
+- **月球**。缺少大气散射，光照方向对坑缘和阴影反差影响显著。嫦娥六号近景位姿和局部地形可能共享控制信息。首页从 0416 帧开始，局部起伏默认垂直放大 4 倍。
+- **火星**。大气尘埃会影响远处纹理的对比度。毅力号 RDC 与好奇号 MARDI 使用不同的相机模型和时标。首页可切换到 RDC 03240 帧，局部起伏默认放大 8 倍。下载的米制深度保持原尺度。
+- **小天体**。局部岩块、表面曲率和触地后的回升会影响接近判断。相机到天体中心的距离不能用作单个像素的深度。
 
-| 下载内容 | 用途 | 大小 |
+[9 条动图](https://houchenfeng.github.io/DescentAtlas/?lang=zh#clips)左侧为全画幅影像，同段采用固定显示范围。右侧为光轴深度，每帧色标采用有效值的第 1 至 99 百分位。播放速度已调整，原编号和取样位置见[动图取帧表](downloads/gif-frames.json)。下载整个网站后，可在支持 JavaScript 和 DecompressionStream 的浏览器中离线打开 index.html。
+
+## 公开下载
+
+| 文件 | 内容 | MB |
 | --- | --- | ---: |
-| [全部观测的元数据](downloads/DescentAtlas-v1.0-catalog.zip) | 24,504 条记录、41 列字段、序列表、来源表和查询程序 | 3.00 MB |
-| [毅力号下视相机](downloads/DescentAtlas-Real-M20.zip) | 第 03240 帧原分辨率 RGB、主层深度、掩码、相机参数和估计位姿 | 6.29 MB |
-| [火星仿真连续三帧](downloads/DescentAtlas-Sim-MPHX.zip) | MPHX 第 024–026 帧，含时间、相机模型、掩码和米制深度 | 11.46 MB |
+| [逐帧目录](downloads/DescentAtlas-v1.0-catalog.zip) | 全部 24,504 帧、41 列、相机流与来源、离线核验和检索 | 3.00 |
+| [下降序列评测工具包](downloads/DescentAtlas-SequenceKit.zip) | 147 段的逐帧表、全部观测的选取与排除记录、文件夹生成与单段和批量评测代码 | 1.95 |
+| [嫦娥六号实拍](downloads/DescentAtlas-Real-CE6.zip) | LCAM-1 0416，2,352 × 1,728 单色图、参考深度、掩码、标定、位姿与原始产品号 | 13.97 |
+| [月球仿真](downloads/DescentAtlas-Sim-L17b.zip) | 阿波罗 17 号着陆区地形，L17b 左目连续 032–034，测试集 | 11.74 |
+| [火星 2020 实拍](downloads/DescentAtlas-Real-M20.zip) | RDC 03240，RGB、参考深度、掩码、标定、位姿与原始产品号 | 6.29 |
+| [火星仿真](downloads/DescentAtlas-Sim-MPHX.zip) | 凤凰号着陆区地形，MPHX 左目连续 024–026，训练集 | 11.46 |
 
-公开包提供全量索引和四幅带几何的示例影像。各任务的影像、测绘产品及再分发条件不同，本站未镜像完整影像与深度库。请查看[实拍来源表](downloads/sources.csv)、[仿真地形表](downloads/terrains.csv)及[使用说明](sources.html)。
+当前公开目录覆盖全部记录。四组样例共 8 帧，附带对应几何。可单独下载[分段表](downloads/sequences.csv)。生成 147 个实图目录及评测模型需要本地完整科学库。实拍样例只保留完整几何包的部分字段，按样例的摘要校验，再通过 uid 回查原件摘要。
 
-## 校验与读取
+将 ZIP、[SHA256SUMS](downloads/SHA256SUMS) 与 [verify_downloads.py](downloads/verify_downloads.py) 放在同一目录。Python 3.10 以上运行 `python verify_downloads.py` 只校验已有包，加 `--all` 要求六包齐全。各包解压到独立文件夹。目录包运行 `python verify.py --uid CE6/1_0416`，工具包运行 `python verify_kit.py`。在任一样例的 example.py 所在目录运行以下命令。
 
-将下载的 ZIP、[SHA256SUMS](downloads/SHA256SUMS) 和 [verify_downloads.py](downloads/verify_downloads.py) 放在同一文件夹，保留原文件名。通过 Python 3.10 及以上版本运行 `python verify_downloads.py` 校验已有包，或运行 `python verify_downloads.py --all` 检查三个包是否齐全。
-
-将元数据目录包单独解压，在含 `verify.py` 的文件夹执行以下命令。
-
-```sh
-python verify.py
-python verify.py --uid CE6/1_0416
-```
-
-两个样例各自解压。在含 `example.py` 的 `DescentAtlas-Real-M20` 或 `DescentAtlas-Sim-MPHX` 文件夹内运行以下命令。
-
-```sh
+~~~sh
 python -m pip install numpy pillow
 python example.py
 python example.py --cloud view.ply
-```
+~~~
 
-深度为相机光轴方向的 Z 值，单位为米，须结合有效掩码读取。位姿矩阵 `T_cw` 将世界坐标变换至相机坐标。实拍样例从完整几何包无损提取九个字段，按样例清单校验，并按 `uid` 与目录关联。目录和 `source.json` 还记录了完整几何包的摘要。
+## 每段单独评测
 
-## 如何解释深度结果
+只连接同一源相机流的原始相邻观测。阶段、参考、相机模式、尺寸或时间条件发生变化时切段。每帧至少一半像素有效，整幅有效光轴深度的中位数和相机接近指标须逐帧下降。片段至少 5 帧，总降幅至少 5%。此规则偏向参考覆盖较好、下降平稳的片段，完整库保留所有未入选帧。工具包内的 tables/validation.csv 逐段列出相机类型、像素位深、有效像素总数与文件校验数量。
 
-配对记录须处于进近窗口，同时具有位姿和至少一个有效主深度像素。在 14,800 幅配对实拍中，10,063 幅的主深度覆盖至少半幅，5,017 幅覆盖至少 90%。实拍位姿与建图、地形和影像间可能共享约束。本版实拍深度用于几何参考，尚无独立、同步、全幅的实测深度真值。
+进入工具包目录，把示例中的 ../DescentAtlas 换成完整库的路径。默认使用同盘硬链接，请只读加载原件。将单段完整复制到其他设备即可独立使用。
 
-[论文](paper/DescentAtlas.pdf)为英文工作稿。图一使用 RDC 03230，网站与样例使用 RDC 03240。首页模型显示相对拟合平面的局部起伏，默认垂直放大 8 倍。下载的深度数值保持原尺度。
+~~~sh
+python build_folders.py --root ../DescentAtlas --clip CE6_M1_0401-0415
+cd ../DescentAtlas/Sequences/01_Moon/04_CE6/CE6_M1_0401-0415
+python evaluate.py --check
+python evaluate.py --pred ./predictions --out ./result.json
+python evaluate.py --poses ./predicted_poses.npz
+~~~
+
+每段从 000000.npy 开始，深度预测为与相机同尺寸的 H × W 米制光轴 Z，也支持带 z_m 字段的 NPZ。位姿预测包含同序 uid 和世界到相机的 T_cw。按参考有效区域计算，段与段之间重置状态。工具包中的 evaluate_sequences.py 支持按任务或片段批量评测，每段输出一行，详见 BATCH.md。
+
+实拍的 20 段有仪器时标，75 段只支持按帧序对照，不能据此推断速度。52 段仿真保留相对时间。实拍地形与导航可能共享控制信息，结果只说明与参考几何的一致性。仿真结果相对于渲染几何独立报告。
 
 ## 来源与引用
 
-嫦娥三至六号的降落相机影像来自[月球与行星科学数据发布系统](https://moon.bao.ac.cn/mall/moonDATA)。科学数据由国家国防科技工业局提供。请按[数据管理办法](https://www.cnsa.gov.cn/n6758823/n6758839/c6805196/content.html)履行对应署名和报备要求。
+[实拍来源](downloads/sources.csv) · [仿真地形](downloads/terrains.csv) · [署名与获取说明](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=zh)
+
+嫦娥三至六号的降落相机影像来自[月球与行星科学数据发布系统](https://moon.bao.ac.cn/mall/moonDATA)。科学数据由国家国防科技工业局提供。请按[数据管理办法](https://www.cnsa.gov.cn/n6758823/n6758839/c6805196/content.html)履行对应署名和报备要求。来源表分列归档中的 dataLevel 和 dataCatalogueId，例如嫦娥六号分别是 394 与 513。
+
+嫦娥六号近景使用[着陆区地形成果](https://zenodo.org/records/14934337)。月球仿真的 L17b 地形来自 [LROC 阿波罗 17 号数字地形](https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO17/NAC_DTM_APOLLO17.TIF)。
 
 毅力号影像由 NASA/JPL-Caltech 提供，参见 [NASA PDS](https://doi.org/10.17189/ccya-fk09) 与 [USGS 杰泽罗地形](https://doi.org/10.5066/P9REJ9JN)。火星仿真场景的上游地形来自 NASA/JPL-Caltech/UArizona 和[美国地质调查局](https://stac.astrogeology.usgs.gov/docs/data/mars/hirise_dtms/)。MPHX 的轨迹和影像为模拟生成。
 

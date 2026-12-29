@@ -2,7 +2,7 @@
 
 Save this file beside SHA256SUMS and any of the original ZIP files.
 Run 'python verify_downloads.py' to check the archives present, or add
-'--all' to require all three. To check a different directory, pass its path.
+'--all' to require all six. To check a different directory, pass its path.
 The script neither downloads nor extracts files. Use a trusted manifest.
 """
 import argparse
@@ -13,6 +13,9 @@ import sys
 
 ARCHIVES = (
     "DescentAtlas-v1.0-catalog.zip",
+    "DescentAtlas-Real-CE6.zip",
+    "DescentAtlas-Sim-L17b.zip",
+    "DescentAtlas-SequenceKit.zip",
     "DescentAtlas-Real-M20.zip",
     "DescentAtlas-Sim-MPHX.zip",
 )
@@ -48,7 +51,7 @@ def main():
     parser.add_argument("directory", nargs="?", type=Path,
                         default=Path(__file__).resolve().parent,
                         help="Directory containing SHA256SUMS and ZIP files")
-    parser.add_argument("--all", action="store_true", help="Require all three ZIP files")
+    parser.add_argument("--all", action="store_true", help="Require all six ZIP files")
     args = parser.parse_args()
     try:
         sums = read_checksums(args.directory / "SHA256SUMS")

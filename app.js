@@ -77,7 +77,7 @@ function chart() {
  svg.innerHTML=el+'<g style="font:10px var(--mono);fill:#152e30"><rect x="22" y="11" width="9" height="9" fill="#216b62"/><text x="36" y="19">'+tr('Paired','实拍配对')+'</text><rect x="107" y="11" width="9" height="9" fill="#96bcb1"/><text x="121" y="19">'+tr('Other images','其他影像')+'</text></g>';
 }
 const cache={},loading={};
-let key='jezero', cursor=[885,542], observing=false;
+let key='change6', cursor=[1470,1344], observing=false;
 window.inflatePreview=async function(raw) {
  const bin=atob(raw),arr=new Uint8Array(bin.length);
  for(let j=0;j<arr.length;j++)arr[j]=bin.charCodeAt(j);
@@ -109,7 +109,7 @@ function inspect(){
   c.style.left=(100*(x+.5)/f.w)+'%';c.style.top=(100*(y+.5)/f.h)+'%';
  });
  $('pos').textContent='X '+x+'   Y '+y;
- $('reading').textContent=z===null?tr('No depth','无深度'):'Z '+z.toFixed(1)+' m';
+ $('reading').textContent=z===null?tr('No depth','无深度'):'Z '+z.toFixed(key==='change6'?2:1)+' m';
 }
 function loadDepth() {
  const k=key;
@@ -123,39 +123,60 @@ function probe(e){
  cursor=[clamp((e.clientX-r.left)/r.width,f.w),clamp((e.clientY-r.top)/r.height,f.h)];inspect();
 }
 function mat(a){return a.map(r=>r.map(n=>n.toFixed(5).padStart(11,' ')).join(' ')).join('\n')}
+const records={
+ change6:{cursor:[1470,1344],pack:'DescentAtlas-Real-CE6',
+   title:['Chang’e 6 · Lunar farside','嫦娥六号 · 月球背面'],
+   explain:['A small crater spans the lower half of this LCAM view. The 3 cm Map1 grid is projected into the camera to obtain optical-axis depth. Its reconstruction shares descent imagery with the pose estimate. Only the display contrast is adjusted.','画面下方可见小型撞击坑。将格网间距 3 厘米的 Map1 按相机位姿投影到画面，得到光轴深度。地形重建和位姿解算共用部分下降影像。仅网页预览调整对比度。'],
+   credit:['Science data provided by the China National Space Administration.','科学数据由国家国防科技工业局提供。'],
+   refs:'<a href="https://moon.bao.ac.cn/mall/moonDATA">GRAS · LCAM-1 2A</a> / <a href="https://zenodo.org/records/14934337">Map1</a>'},
+ jezero:{cursor:[885,542],pack:'DescentAtlas-Real-M20',
+   title:['Mars 2020 · Jezero crater','火星 2020 · 杰泽罗陨石坑'],
+   explain:['The rover down-look camera captured Jezero on 18 February 2021. The reference projects HiRISE terrain through the estimated camera pose. The colour scale spans hundreds of metres in this frame.','毅力号下视相机于 2021 年 2 月 18 日拍摄杰泽罗陨石坑。按估计位姿投影 HiRISE 轨道地形，同一幅图中的光轴深度跨度达数百米。'],
+   credit:['Courtesy NASA/JPL-Caltech.','影像由 NASA/JPL-Caltech 提供。'],
+   refs:'<a href="https://doi.org/10.17189/ccya-fk09">PDS · RDC</a> / <a href="https://doi.org/10.5066/P9REJ9JN">USGS · HiRISE</a>'},
+ taurus:{cursor:[513,458],pack:'DescentAtlas-Sim-L17b',
+   title:['L17b · Simulated lunar descent','L17b · 月球仿真下降'],
+   explain:['The simulated camera approaches terrain near the Apollo 17 site in Taurus–Littrow. The landform comes from an LROC terrain model with synthetic detail. Pose, lighting and depth are known in the renderer.','仿真相机接近阿波罗 17 号着陆区附近的陶拉斯–利特罗谷。地形来自 LROC 数字地形模型，并叠加合成细节。相机位姿、照明和深度来自渲染过程。'],
+   credit:['DescentAtlas · Rendered view 033. Terrain from NASA/GSFC/Arizona State University.','DescentAtlas · 仿真第 033 帧。地形由 NASA/GSFC/亚利桑那州立大学提供。'],
+   refs:'<a href="./downloads/terrains.csv">LROC NAC · Apollo 17</a>'},
+ phoenix:{cursor:[510,220],pack:'DescentAtlas-Sim-MPHX',
+   title:['MPHX · Simulated Mars','MPHX · 火星仿真下降'],
+   explain:['The rendered camera approaches Martian terrain near the Phoenix landing site. The depth map records the first visible surface along each camera ray.','仿真相机接近凤凰号着陆区附近的火星地形。渲染器为每条射线记录首次可见的地表交点。'],
+   credit:['DescentAtlas · MPHX 025. Terrain from NASA/JPL-Caltech/UArizona.','DescentAtlas · MPHX 025。地形由 NASA/JPL-Caltech/亚利桑那大学提供。'],
+   refs:'<a href="https://stac.astrogeology.usgs.gov/docs/data/mars/hirise_dtms/">USGS</a>'}
+};
 function frame(newFrame=false){
- const sim=key==='phoenix',f=window.atlasFrames[key];
+ const sim=key==='taurus'||key==='phoenix',f=window.atlasFrames[key],spec=records[key];
  if(newFrame){
-  cursor=sim?[510,220]:[885,542];
+  cursor=[...spec.cursor];
   all('.cross').forEach(c=>c.hidden=true);
   $('pos').textContent='X —   Y —';$('reading').textContent='Z — m';
-  for (const i of ['photo','depth']) {
-   const el=$(i);el.width=f.w;el.height=f.h;
-   el.src='./assets/'+(i==='photo'?f.asset:key+'-z.png');
+  for(const i of ['photo','depth']){
+   const el=$(i);el.width=f.w;el.height=f.h;el.src='./assets/'+(i==='photo'?f.asset:key+'-z.png');
   }
  }
- $('photo').alt=f.uid+tr(' · full field of view',' · 原视场');
+ $('photo').alt=f.uid+tr(' · full field of view',' · 完整视场');
  $('depth').alt=f.uid+tr(' · optical-axis depth in metres',' · 米制光轴深度');
  $('image-type').textContent=sim?tr('Rendered image','仿真影像'):tr('Camera image','相机影像');
  $('size').textContent=f.w+' × '+f.h;
  $('uid').textContent=f.uid;
- $('record-link').href=catalogue('q='+encodeURIComponent(f.uid));
- $('minZ').textContent=fmt(Math.round(f.min));
- $('maxZ').textContent=fmt(Math.round(f.max))+' m';
- $('location').textContent=sim?tr('MPHX · Simulated Mars','MPHX · 火星仿真'):tr('Mars 2020 · Jezero crater','火星 2020 · 杰泽罗陨石坑');
- $('frame-link').href='./downloads/'+(sim?'DescentAtlas-Sim-MPHX':'DescentAtlas-Real-M20')+'.zip';
+ $('record-link').href=catalogue('uid='+encodeURIComponent(f.uid));
+ const unit=n=>n<100?n.toFixed(2):fmt(Math.round(n));
+ $('minZ').textContent=unit(f.min);$('maxZ').textContent=unit(f.max)+' m';
+ $('location').textContent=tr(...spec.title);$('frame-link').href='./downloads/'+spec.pack+'.zip';
  $('valid').textContent=fmt(f.valid)+' / '+fmt(f.w*f.h)+tr(' valid pixels',' 个有效像素')+' ('+(100*f.valid/f.w/f.h).toFixed(2)+'%). '+tr('Median Z','中位深度')+' '+f.median.toFixed(2)+' m.';
  $('calib').textContent='K\n'+mat(f.K)+'\n\nT_cw\n'+mat(f.T);
- $('explain').textContent=sim?
- tr('A simulated camera approaches Martian terrain near the Phoenix landing site. The renderer records the first surface intersection for each ray. This flight is synthetic.','仿真相机接近凤凰号着陆区附近的火星地形，渲染器为每条射线记录首次地表交点。飞行轨迹为模拟生成。'):
- tr('The rover camera captured this view on 18 February 2021. Depth comes from projecting HiRISE terrain through an estimated camera pose. The 3D view above shows height relative to a fitted plane.','毅力号下视相机在 2021 年 2 月 18 日拍摄了这幅影像。按估计位姿投影 HiRISE 地形，得到光轴深度。页首三维图显示相对于拟合平面的局部起伏。');
- $('credit').innerHTML=sim?
- 'DescentAtlas · MPHX 025. '+tr('Terrain','地形')+' · NASA/JPL-Caltech/UArizona, <a href="https://stac.astrogeology.usgs.gov/docs/data/mars/hirise_dtms/" target="_blank" rel="noopener">USGS</a>.':
- 'Courtesy NASA/JPL-Caltech. <a href="https://doi.org/10.17189/ccya-fk09" target="_blank" rel="noopener">PDS · RDC</a> / <a href="https://doi.org/10.5066/P9REJ9JN" target="_blank" rel="noopener">USGS · HiRISE</a>.';
+ $('explain').textContent=tr(...spec.explain);
+ $('credit').innerHTML=tr(...spec.credit)+' '+spec.refs;
  all('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.frame===key)));
  if(observing)loadDepth();
 }
-all('[data-frame]').forEach(b=>b.onclick=()=>{if(key!==b.dataset.frame){key=b.dataset.frame;frame(true)}});
+window.pickAtlasFrame=(id,updateSurface=true)=>{
+ if(!records[id])return;
+ if(key!==id){key=id;frame(true)}
+ if(updateSurface&&window.setAtlasSurface)window.setAtlasSurface(id==='taurus'||id==='change6'?'change6':'jezero');
+};
+all('[data-frame]').forEach(b=>b.onclick=()=>window.pickAtlasFrame(b.dataset.frame));
 all('.plate').forEach((p,i)=>{
  p.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')probe(e)});
  p.addEventListener('pointerdown',probe);
@@ -169,7 +190,7 @@ all('.plate').forEach((p,i)=>{
 });
 function language(){
  document.documentElement.lang=zh?'zh-CN':'en';
- document.title=tr('DescentAtlas · Spacecraft descent images, depth and poses','DescentAtlas · 多天体下降影像、深度与位姿');
+ document.title=tr('DescentAtlas · Lunar and Martian descent sequences','DescentAtlas · 月球与火星下降序列');
  for(const [el,en]of titles)el.textContent=zh?el.dataset.zh:en;
  $('lang').textContent=tr('中文','EN');$('lang').setAttribute('aria-label',tr('切换至中文','Switch to English'));
  $('hamb').setAttribute('aria-label',tr('Menu','菜单'));
@@ -185,7 +206,9 @@ function language(){
  $('nav').setAttribute('aria-label',tr('Sections','站点导航'));
  all('.plate').forEach((el,i)=>el.setAttribute('aria-label',i===0?tr('Image pixel probe','影像像素查询'):tr('Depth pixel probe','深度像素查询')));
  $('status').textContent='';
+ for(const a of all('[data-sequences]'))a.href='./sequences.html?'+(a.dataset.sequences?a.dataset.sequences+'&':'')+'lang='+(zh?'zh':'en');
  list();chart();frame();inspect();
+ window.updateFilmLanguage?.(zh);
 }
 $('lang').onclick=()=>{
  zh=!zh;try{localStorage.setItem('descentatlas-lang',zh?'zh':'en')}catch{}
