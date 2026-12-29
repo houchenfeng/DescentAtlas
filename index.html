@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DescentAtlas · Spacecraft descent images, depth and poses</title>
+<meta name="description" content="Explore 24,504 real and simulated images of spacecraft descent. Inspect a Mars 2020 camera frame in 3D, compare metric depth and download the DescentAtlas 1.0 catalogue.">
+<meta name="theme-color" content="#faf9f5">
+<meta property="og:title" content="DescentAtlas">
+<meta property="og:description" content="Descent imagery, metric depth and camera poses from ten flight missions and 39 simulated flights.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./assets/overview.jpg">
+<meta property="og:image:alt" content="DescentAtlas and the Jezero crater terrain from Mars 2020 RDC 03240">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script>document.documentElement.className='js'</script>
+<script defer src="./assets/coverage.js"></script>
+<script defer src="./assets/frames.js"></script>
+<script defer src="./app.js"></script>
+<script defer src="./assets/relief.js"></script>
+<script defer src="./terrain.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5.5-5.5L12 16l5.5-5.5M4 16v4h16v-4"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="rot" viewBox="0 0 24 24"><path d="M3.6 7A9.2 9.2 0 1 1 3 15M3 3v5h5"/></symbol>
+ <symbol id="pdf" viewBox="0 0 24 24"><path d="M5 2.5h9l5 5v14H5z M14 3v5h5M8.8 12.3h6.4m-6.4 4h4.4"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1.5"/><path d="M16 5V3H3v13h2"/></symbol>
+ <symbol id="spin" viewBox="0 0 24 24"><path d="M11.7 16.8C6.3 16.7 2 14.6 2 12s4.5-5 10-5 10 2.3 10 5c0 1.9-2.2 3.6-5.4 4.3m-8.4-3L12 17l-3.8 3.5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+</svg>
+<a class="skip" href="#main" data-zh="跳至主要内容">Skip to content</a>
+<header class="top" id="top">
+ <div class="wrap top-in">
+  <a class="brand" href="#top" aria-label="DescentAtlas"><img src="./assets/mark.svg" alt="" width="36" height="36">DescentAtlas</a>
+  <nav aria-label="Sections" id="nav">
+   <a href="#explore" data-zh="影像与深度">Explore</a>
+   <a href="#missions" data-zh="任务覆盖">Missions</a>
+   <a href="./catalogue.html" data-zh="逐帧目录" data-catalogue="">Catalogue</a>
+   <a href="#download" data-zh="下载">Downloads</a>
+   <a href="#paper" data-zh="论文">Paper</a>
+   <a id="repo" hidden>GitHub<svg class="ic"><use href="#out"/></svg></a>
+  </nav>
+  <div class="utilities">
+   <button class="lang" id="lang" type="button" aria-label="切换至中文">中文</button>
+   <button class="hamb" aria-expanded="false" aria-controls="nav" id="hamb" aria-label="Menu"><i></i><i></i></button>
+  </div>
+ </div>
+</header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero-title">
+ <div class="hero-text">
+  <div class="eyebrow mission-id"><span class="tick"></span><span data-zh="多天体下降数据集">Spacecraft descent dataset</span><b>V1.0</b></div>
+  <h1 id="hero-title">Descent<span>Atlas</span></h1>
+  <p class="intro" data-zh="汇集月球、火星与小行星的实拍和仿真下降影像，逐帧标注米制深度与相机位姿的可用范围。">Real and simulated views of the Moon, Mars and asteroids, with frame-level records of depth and camera pose.</p>
+  <div class="actions">
+   <a class="btn solid" href="#download"><svg class="ic"><use href="#down"/></svg><span data-zh="获取数据">Get the data</span></a>
+   <a class="btn rim" href="./paper/DescentAtlas.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#pdf"/></svg><span data-zh="数据论文">Data paper</span><svg class="ic tiny"><use href="#out"/></svg></a>
+  </div>
+ </div>
+ <figure class="terrain" aria-label="Jezero, Mars">
+  <div class="art-head"><span class="coord"><b data-zh="杰泽罗陨石坑">Jezero crater</b><i></i><span data-zh="火星">Mars</span></span><a class="scene-id" href="./catalogue.html?q=M20%2FM20_RDC_03240" data-catalogue="q=M20%2FM20_RDC_03240">M20 &nbsp;/&nbsp; RDC 03240 ↗</a></div>
+  <div class="scene" id="scene">
+   <img class="fallback" id="poster" src="./assets/relief.png" alt="Relief of the crater in the Mars 2020 rover down-look camera view" width="1080" height="820">
+   <canvas id="surface" tabindex="0" aria-label="Rotate 3D terrain with arrow keys. Home resets the view." aria-describedby="instructions"></canvas>
+   <div class="ruler" id="ruler" hidden><i></i><span></span></div>
+   <div class="terrain-controls" hidden>
+    <button id="texture" class="round" aria-pressed="false" type="button" aria-label="Show photo texture"><i></i></button>
+    <button id="reset" class="round" type="button" aria-label="Reset 3D view"><svg class="ic"><use href="#rot"/></svg></button>
+   </div>
+   <div id="instructions" hidden><svg class="ic"><use href="#spin"/></svg><span data-zh="拖动旋转">Drag to rotate</span></div>
+  </div>
+  <figcaption class="leg"><span data-zh="局部起伏">Relief</span><div id="relief-key"><span>−10.7</span><i></i><span>+9.6 m</span></div><span id="rgb-key" hidden data-zh="实拍纹理">Photo texture</span>
+   <label for="amp"><span data-zh="垂直放大">Vertical</span> <select id="amp" aria-label="Vertical exaggeration" disabled><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="12">12×</option></select></label>
+  </figcaption>
+ </figure>
+</section>
+<div class="wrap"><dl class="metrics">
+ <div><dt data-zh="影像总数">Total images</dt><dd>24,504</dd></div>
+ <div><dt data-zh="实拍影像">Flight images</dt><dd>19,750</dd></div>
+ <div><dt data-zh="仿真影像">Simulated images</dt><dd>4,754</dd></div>
+ <div><dt data-zh="真实任务">Flight missions</dt><dd>10</dd></div>
+ <div><dt data-zh="相机序列">Camera streams</dt><dd>115</dd></div>
+</dl></div>
+<section class="wrap block" id="explore">
+ <div class="sec-head">
+  <div><p class="eyebrow"><b>01</b><span data-zh="逐帧查看">Frame explorer</span></p>
+  <h2 data-zh="同一帧的影像与深度">Image and depth, side by side</h2></div>
+  <div class="segment" id="scene-choice" role="group" aria-label="Frame">
+   <button data-frame="jezero" aria-pressed="true" data-zh="实拍 · 毅力号">Flight · Mars 2020</button>
+   <button data-frame="phoenix" aria-pressed="false" data-zh="仿真 · MPHX">Sim · MPHX</button>
+  </div>
+ </div>
+ <div class="viewer">
+  <div class="paired">
+   <figure>
+    <figcaption><b id="image-type" data-zh="相机影像">Camera image</b><span id="size">1280 × 1024</span></figcaption>
+    <div class="plate" tabindex="0" role="group" aria-label="Image pixel probe"><img id="photo" width="1280" height="1024" loading="lazy" src="./assets/jezero.webp" alt="Mars 2020 RDC 03240"><i class="cross" hidden></i></div>
+   </figure>
+   <figure>
+    <figcaption><b data-zh="光轴深度">Optical-axis depth</b><span class="zkey"><span id="minZ">995</span><i></i><span id="maxZ">1,276 m</span></span></figcaption>
+    <div class="plate" tabindex="0" role="group" aria-label="Depth pixel probe"><img id="depth" width="1280" height="1024" loading="lazy" src="./assets/jezero-z.png" alt="Full-field metric depth"><i class="cross" hidden></i></div>
+   </figure>
+  </div>
+  <div class="measure">
+    <span class="hint" id="hint" data-zh="移动、轻触或使用方向键查询像素">Move, tap or use the arrow keys to inspect a pixel.</span>
+    <span class="pos" id="pos">X — &nbsp; Y —</span><output id="reading">Z — m</output><span class="mask"><i></i><span data-zh="无有效深度">No depth</span></span>
+  </div>
+ </div>
+ <div class="readout">
+   <div><h3 id="location" data-zh="火星 2020 · 杰泽罗陨石坑">Mars 2020 · Jezero crater</h3><code id="uid">M20/M20_RDC_03240</code>
+   <a class="link" id="record-link" href="./catalogue.html?q=M20%2FM20_RDC_03240"><span data-zh="查看观测记录">View frame record</span> <svg class="ic"><use href="#arr"/></svg></a>
+   <a class="link" id="frame-link" download href="./downloads/DescentAtlas-Real-M20.zip"><span data-zh="下载当前样例">Download this sample</span> <svg class="ic"><use href="#down"/></svg></a></div>
+   <div class="provenance">
+    <p id="explain"></p>
+    <p class="source" id="credit"></p>
+    <details><summary><span data-zh="相机参数、坐标与有效范围">Camera model, coordinates and validity</span><svg class="ic"><use href="#plus"/></svg></summary>
+    <p id="valid"></p><p data-zh="K 为内参矩阵。T_cw 把世界坐标（米）变换到相机坐标（米）。下载样例包含完整的相机参数。">K is the intrinsic matrix. T_cw maps world metres into camera metres. The download includes the full camera model.</p>
+    <pre id="calib"></pre></details>
+   </div>
+ </div>
+</section>
+<section id="missions" class="band">
+ <div class="wrap block">
+  <div class="sec-head">
+   <div><p class="eyebrow"><b>02</b><span data-zh="真实任务">Flight coverage</span></p>
+   <h2 data-zh="十项任务，四个天体">Ten missions, four worlds</h2></div>
+   <div class="segment" id="filters" role="group" aria-label="Filter missions">
+    <button data-body="all" aria-pressed="true" data-zh="全部">All</button>
+    <button data-body="Moon" aria-pressed="false" data-zh="月球">Moon</button>
+    <button data-body="Mars" aria-pressed="false" data-zh="火星">Mars</button>
+    <button data-body="small" aria-pressed="false" data-zh="小行星">Asteroids</button>
+   </div>
+  </div>
+  <p class="muted key-copy" data-zh="“进近”只统计任务划定的下降窗口。“配对”指其中同时具有相机位姿和至少一个有效深度像素的影像。展开任务查看数据来源。">Approach counts the mission’s designated descent window. A paired frame has a pose and at least one valid depth pixel in that window. Select a mission for its sources.</p>
+  <div class="ledger">
+   <div class="ledger-head line"><span data-zh="任务与相机">Mission · Instrument</span><span data-zh="天体">Target</span><span data-zh="影像总数">Images</span><span data-zh="进近">Approach</span><span data-zh="配对">Paired</span><span data-zh="配对 / 进近">Paired / approach</span><span></span></div>
+   <div id="rows"></div>
+   <div class="ledger-total line" id="totals" aria-live="polite"></div>
+   <noscript><a href="./downloads/coverage.json">Mission coverage (JSON)</a></noscript>
+  </div>
+  <div class="view-all"><a class="link" href="./catalogue.html?domain=real&amp;status=paired" data-catalogue="domain=real&amp;status=paired"><span data-zh="查看 14,800 条实拍配对记录">Browse 14,800 paired flight frames</span> <svg class="ic"><use href="#arr"/></svg></a><a class="link" href="./catalogue.html?domain=sim" data-catalogue="domain=sim"><span data-zh="查看 4,754 条仿真记录">Browse 4,754 simulated views</span><svg class="ic"><use href="#arr"/></svg></a></div>
+  <div class="coverage-notes">
+   <div>
+    <h3 data-zh="深度能覆盖多少画面？">How much of the frame has depth?</h3>
+    <p data-zh="14,800 幅实拍配对中，10,063 幅的主深度覆盖至少一半画面，5,017 幅覆盖至少 90%。部分位姿与地形使用共同控制信息，实拍深度只用作几何参考。">Of 14,800 paired flight images, 10,063 have primary depth over at least half the frame. In 5,017 images it covers at least 90%. Pose and terrain can share control data, so flight depths are geometric references.</p>
+   </div>
+   <div>
+    <h3 data-zh="单独划分的仿真数据">A separate simulation split</h3>
+    <p data-zh="在月球、火星、丝川与爱神星地形上模拟 39 次飞行。按相机计有 4,754 幅图像，对应 3,506 个时刻。训练、验证、测试集分别有 1,835、1,116 和 1,803 幅。">Across 39 simulated flights over the Moon, Mars, Itokawa and Eros, 4,754 camera views correspond to 3,506 time instants. Training, validation and test splits contain 1,835, 1,116 and 1,803 images.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="wrap block" id="download">
+ <div class="sec-head">
+  <div><p class="eyebrow"><b>03</b><span data-zh="获取数据">Data access</span></p>
+  <h2 data-zh="目录与可运行样例">Catalogue and samples</h2></div>
+  <a href="./downloads/SHA256SUMS" class="link" download><span data-zh="下载 SHA-256 校验表">SHA-256 checksums</span><svg class="ic"><use href="#down"/></svg></a>
+ </div>
+ <div class="lookup-note"><a class="link" href="./catalogue.html" data-catalogue=""><span data-zh="在线检索全部 24,504 条记录">Search all 24,504 records online</span><svg class="ic"><use href="#arr"/></svg></a></div>
+ <div class="downloads">
+  <article>
+   <div class="tile index-img" aria-hidden="true"><svg id="chart" viewBox="0 0 384 168" preserveAspectRatio="xMidYMid slice"></svg></div>
+   <div class="dl-meta"><span data-zh="逐帧索引">Frame index</span> / 24,504</div>
+   <h3 data-zh="全量元数据目录">Complete metadata catalogue</h3>
+   <p data-zh="按观测编号查找任务、相机流、进近窗口、配对状态和来源。含 41 列逐帧元数据、115 条序列和查询脚本。">Find a frame by ID, mission, stream or pairing status. Includes 41 metadata fields, 115 stream records, source tables and a lookup script.</p>
+   <a class="dl" href="./downloads/DescentAtlas-v1.0-catalog.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载目录">Get catalogue</span><span class="file">ZIP · 3.00 MB</span></a>
+  </article>
+  <article>
+   <div class="tile"><img src="./assets/jezero.webp" loading="lazy" alt="Jezero crater, Mars"><img src="./assets/jezero-z.png" loading="lazy" alt="Optical-axis reference depth"></div>
+   <div class="dl-meta"><span data-zh="实拍">Flight</span> / RDC 03240</div>
+   <h3 data-zh="火星 2020 · 毅力号">Mars 2020 · Perseverance</h3>
+   <p data-zh="一帧实拍原分辨率 RGB、参考深度、有效掩码、标定、估计位姿和读取代码。含原产品标识。">One full-resolution RGB image with its reference depth, validity mask, calibration, estimated pose, original product ID and Python example.</p>
+   <a class="dl" href="./downloads/DescentAtlas-Real-M20.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载实拍样例">Get flight sample</span><span class="file">ZIP · 6.29 MB</span></a>
+  </article>
+  <article>
+   <div class="tile"><img src="./assets/phoenix.webp" loading="lazy" alt="Simulated Martian terrain"><img src="./assets/phoenix-z.png" loading="lazy" alt="Simulated optical-axis depth"></div>
+   <div class="dl-meta"><span data-zh="仿真">Simulation</span> / MPHX 024–026</div>
+   <h3 data-zh="火星仿真 · 连续三帧">Synthetic Mars · Three frames</h3>
+   <p data-zh="来自同一次模拟飞行的三个连续时刻。包含 RGB、米制深度、掩码、相机参数和时间，可导出彩色点云。">Three consecutive views from one simulated flight. Includes RGB, metric depth, masks, camera parameters, timestamps and a point-cloud exporter.</p>
+   <a class="dl" href="./downloads/DescentAtlas-Sim-MPHX.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载仿真样例">Get sim sample</span><span class="file">ZIP · 11.46 MB</span></a>
+  </article>
+ </div>
+ <div class="download-note"><p data-zh="本页提供全部观测的目录和两份样例。各任务原始影像与地形的使用条件不同，完整影像和深度库未在此镜像。">This release includes the full catalogue and two samples. The complete imagery and depth archive is not mirrored here. Reuse conditions vary by source.</p>
+ <a class="link" href="./sources.html"><span data-zh="来源与使用说明">Sources and reuse</span><svg class="ic"><use href="#arr"/></svg></a></div>
+</section>
+<section class="wrap paper block" id="paper">
+ <div class="paper-copy">
+  <p class="eyebrow"><b>04</b><span data-zh="数据论文 · 工作稿">Data paper · Working draft</span></p>
+  <h2>DescentAtlas: A Multi-Body Dataset for Depth and Pose Estimation During Spacecraft Descent</h2>
+  <p data-zh="介绍数据来源、统一几何约定、有效深度覆盖与评价局限。下方为数据集引用建议。">The data paper documents acquisition, geometry conventions, depth coverage and the limits of flight validation.</p>
+  <div class="actions">
+   <a class="btn solid" href="./paper/DescentAtlas.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#pdf"/></svg><span data-zh="阅读工作稿">Read draft</span> <svg class="ic tiny"><use href="#out"/></svg></a>
+   <a class="btn rim" href="./downloads/coverage.json" target="_blank" rel="noopener"><span data-zh="统计数据">Statistics</span> <svg class="ic tiny"><use href="#out"/></svg></a>
+  </div>
+ </div>
+ <div class="cite">
+  <div class="cite-top"><h3 data-zh="引用数据集">Cite the dataset</h3><button id="copy-cite"><svg class="ic"><use href="#copy"/></svg><span data-zh="复制">Copy</span></button></div>
+  <pre id="bib">@misc{descentatlas_v1,
+  title = {{DescentAtlas}: Spacecraft Descent
+           Images, Depth and Camera Poses},
+  year = {2026},
+  note = {Dataset, version 1.0}
+}</pre>
+  <a href="./paper/DescentAtlas.bib" download class="link">BibTeX <svg class="ic"><use href="#down"/></svg></a>
+  <span id="status" role="status"></span>
+ </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">
+ <div><a class="brand" href="#top"><img src="./assets/mark.svg" width="30" height="30" alt="">DescentAtlas</a><a class="link" href="#top"><span data-zh="回到顶部">Back to top</span><span aria-hidden="true">↑</span></a></div>
+ <p><span data-zh="实拍影像">Flight image</span> · Courtesy NASA/JPL-Caltech. &nbsp; <span data-zh="地形">Terrain</span> · USGS / HiRISE. &nbsp; <a href="./sources.html" data-zh="来源与署名">Sources and credits</a></p>
+</div></footer>
+</body>
+</html>

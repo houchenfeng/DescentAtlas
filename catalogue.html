@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame catalogue · DescentAtlas</title>
+<meta name="description" content="Find a spacecraft descent frame by UID, check depth and camera pose availability, locate source records and export selected DescentAtlas metadata.">
+<meta name="theme-color" content="#faf9f5">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./catalogue.css">
+<script defer src="./assets/catalogue-data.js"></script>
+<script defer src="./catalogue.js"></script>
+</head>
+<body class="cat">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v13m-5.5-5.5L12 16l5.5-5.5M4 16v4h16v-4"/></symbol>
+ <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<a class="skip" href="#main" data-zh="跳至查询">Skip to search</a>
+<header class="top" id="top"><div class="wrap top-in">
+ <a class="brand home" href="./index.html"><img src="./assets/mark.svg" width="36" height="36" alt="">DescentAtlas</a>
+ <div class="utilities">
+  <a class="home return" href="./index.html" data-zh="项目首页">Overview</a>
+  <a class="sample-link" href="./index.html#download" data-zh="下载样例">Samples</a>
+  <button id="language" class="lang" type="button" aria-label="切换至中文">中文</button>
+ </div>
+</div></header>
+<main class="wrap" id="main">
+ <section class="cat-intro">
+  <div><p class="eyebrow mission-id"><span class="tick"></span><span data-zh="逐帧元数据">Observation metadata</span><b>V1.0</b></p>
+   <h1 data-zh="逐帧目录">Frame catalogue</h1>
+   <p data-zh="查询 24,504 幅影像的元数据。可下载完整目录和实拍、仿真样例，完整影像与深度库另存。">Search 24,504 observations. The public release includes the full metadata catalogue and two samples. Images and depth arrays are separate.</p>
+  </div>
+  <a class="btn solid" href="./downloads/DescentAtlas-v1.0-catalog.zip" download><svg class="ic" aria-hidden="true"><use href="#download-icon"/></svg><span data-zh="下载完整目录">Full catalogue</span><small>ZIP · 3 MB</small></a>
+ </section>
+ <noscript><p>Enable JavaScript to search, or download the ZIP above. 请启用 JavaScript 或下载上方目录。</p></noscript>
+ <p id="loading" role="status">Loading the local index…</p>
+ <div id="workspace" hidden>
+  <form id="search-form" role="search">
+   <div class="search-line">
+    <div class="cat-query">
+     <label class="visually-hidden" for="q" data-zh="查找编号、序列、相机或产品">Search by UID, stream, camera or product</label>
+     <svg class="ic" aria-hidden="true"><use href="#magnify"/></svg>
+     <input id="q" type="search" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="160" placeholder="Search by UID, stream, camera or product">
+    </div>
+    <div id="domains" class="segment" role="group" aria-label="Data type">
+     <button type="button" data-domain="" aria-pressed="true" data-zh="全部">All</button>
+     <button type="button" data-domain="real" aria-pressed="false" data-zh="实拍">Flight</button>
+     <button type="button" data-domain="sim" aria-pressed="false" data-zh="仿真">Simulation</button>
+    </div>
+   </div>
+   <div class="filter-line">
+    <label><span data-zh="任务">Mission</span><select id="mission"></select></label>
+    <label><span data-zh="配对状态">Pairing</span><select id="status"></select></label>
+    <label><span data-zh="深度覆盖率">Depth coverage</span><select id="coverage"></select></label>
+    <label><span data-zh="影像来源">Image source</span><select id="source"></select></label>
+    <button type="button" id="reset" data-zh="重置筛选">Reset filters</button>
+   </div>
+  </form>
+  <div class="cat-report" id="results" tabindex="-1">
+   <div role="status" aria-live="polite"><strong id="count"></strong> <span id="count-noun" data-zh="条记录">records</span><span id="subtotal"></span></div>
+   <button class="link" id="export" type="button"><svg class="ic" aria-hidden="true"><use href="#download-icon"/></svg><span data-zh="导出筛选结果 CSV">Export filtered CSV</span></button>
+  </div>
+  <p id="export-status" role="status"></p>
+  <div class="results-layout">
+   <div class="list">
+    <div class="cat-columns" aria-hidden="true"><span>UID</span><span data-zh="相机与分辨率">Camera · Size</span><span data-zh="窗口与几何">Window · Geometry</span><span data-zh="深度覆盖">Coverage</span><span></span></div>
+    <div id="rows"></div>
+    <div id="empty" hidden><h2 data-zh="未找到匹配记录">No matching frames</h2><p data-zh="请尝试缩短编号或调整筛选条件。">Try a shorter UID or change the filters.</p><button type="button" id="clear" class="btn rim" data-zh="清空并重新查询">Clear and search again</button></div>
+    <div class="paging" id="paging">
+     <span id="range"></span>
+     <div>
+      <button type="button" id="prev" aria-label="Previous page"><svg class="ic" aria-hidden="true"><use href="#next"/></svg></button>
+      <label><span class="visually-hidden" data-zh="页码">Page</span><input id="page-no" inputmode="numeric" type="number" min="1" value="1" aria-describedby="pages"></label><span id="pages"></span>
+      <button type="button" id="forward" aria-label="Next page"><svg class="ic" aria-hidden="true"><use href="#next"/></svg></button>
+     </div>
+    </div>
+   </div>
+   <div id="dock"><aside id="record" aria-labelledby="selected-id" hidden></aside></div>
+  </div>
+  <div class="notes">
+   <p><strong data-zh="窗口与几何">Window and geometry</strong> <span data-zh="“配对”指进近窗口内同时有位姿和至少一个有效深度像素。窗口外即便有几何，也单独计数。仿真深度由已知场景渲染。">A paired frame is inside the approach window and has a pose and at least one valid depth pixel. Geometry outside the window is counted separately. Rendered views use known scenes.</span></p>
+   <p><strong data-zh="深度覆盖率">Depth coverage</strong> <span data-zh="覆盖率按主深度有效像素占整幅像素的比例计算。实拍位姿与参考地形可能共享控制点，覆盖率仅表示可用范围。">Coverage is the fraction of all pixels with valid primary depth. Flight poses and terrain can share control observations. Coverage measures availability.</span></p>
+  </div>
+ </div>
+</main>
+<footer class="foot"><div class="wrap"><div>
+ <a href="./index.html" class="brand home"><img src="./assets/mark.svg" width="30" height="30" alt="">DescentAtlas</a>
+ <a href="#top" class="link"><span data-zh="回到顶部">Back to top</span> ↑</a>
+</div></div></footer>
+</body>
+</html>

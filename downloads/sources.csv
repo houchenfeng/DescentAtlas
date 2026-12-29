@@ -1,0 +1,20 @@
+source_credit,mission,asset_level,frames,record_url,credit
+GRAS_CE3,CE3,science_archive,4672,https://moon.bao.ac.cn/mall/moonDATA,GRAS LCAM 2A · CE3 · category 350 · 科学数据由中国国家航天局提供
+GRAS_CE4,CE4,science_archive,5441,https://moon.bao.ac.cn/mall/moonDATA,GRAS LCAM 2A · CE4 · category 367 · 科学数据由中国国家航天局提供
+GRAS_CE5,CE5,science_archive,679,https://moon.bao.ac.cn/mall/moonDATA,GRAS LCAM 2A · CE5 · category 385 · 科学数据由中国国家航天局提供
+GRAS_CE6,CE6,science_archive,758,https://moon.bao.ac.cn/mall/moonDATA,GRAS LCAM 2A · CE6 · category 394 · 科学数据由中国国家航天局提供
+M20_EDL,M20,science_archive,4732,https://doi.org/10.17189/ccya-fk09,"Maki, J. M. (2020). Mars 2020 EDL and Lander Visual System Cameras Bundle, calibrated. NASA PDS."
+MSL_IMG,MSL,science_archive,626,https://doi.org/10.17189/1520173,"Malin, M. C. (2013). MSL MARS DESCENT IMAGER 2 EDR IMAGE V1.0. NASA PDS."
+SVS_NAV,OREX,agency_media,100,https://science.nasa.gov/svs/osiris-rex-tags-asteroid-bennu-videos/,NASA/Goddard/University of Arizona/Lockheed Martin
+SVS_SAM,OREX,agency_media,69,https://science.nasa.gov/svs/osiris-rex-post-tag-briefing/,NASA/Goddard/University of Arizona
+SVS_MATCH,OREX,agency_media,42,https://science.nasa.gov/svs/osiris-rex-countdown-to-tag/,NASA/Goddard/University of Arizona
+AALTO_NAV,OREX,research_copy,16,https://doi.org/10.5281/zenodo.8319117,"Knuuttila, O., Kestilä, A., & Kallio, E. (2023). Optical Navigation Dataset for Solar System Small Bodies, v1.0.0. Zenodo."
+COMET_SAM,OREX,research_copy,75,https://doi.org/10.5281/zenodo.18354134,"Kurlander, D., & Kurlander, D. (2026). Dataset for Comet.Photos: OSIRIS-REx - Asteroid Bennu, v3.0.0. Zenodo."
+H2_ONC,H2,science_archive,406,https://doi.org/10.17597/isas.darts/hyb2-00200,"Sugita, S., et al. (2022). Hayabusa2 ONC Bundle, v1.0. DARTS/C-SODA, ISAS/JAXA."
+H2_TIR,H2,science_archive,206,https://doi.org/10.17597/isas.darts/hyb2-00300,"Okada, T., et al. (2021). Hayabusa2 Thermal Infrared Imager (TIR) Bundle, v1.0. DARTS/C-SODA, ISAS/JAXA."
+H2_MASCAM,H2,science_archive,20,https://doi.org/10.17597/isas.darts/hyb2-00800,"Jaumann, R., et al. (2023). Hayabusa2 MASCOT Camera Bundle, v1.0. DARTS/C-SODA, ISAS/JAXA. DLR/MASCOT MASCam team."
+SLIM_MZ,SLIM,agency_media,90,https://www.isas.jaxa.jp/home/slim/SLIM/gallery/index.html,"Courtesy of ISAS/JAXA. SLIM「定期撮像画像」, CAM-MZ."
+NTRS_MP4,BG1,agency_media,1406,https://ntrs.nasa.gov/citations/20260000410,"Tyrrell, O. NASA Langley, SCALPSS 1.1, NTRS 20260000410 · media1.mp4"
+NTRS_GIF,BG1,agency_media,196,https://ntrs.nasa.gov/citations/20260000410,"Tyrrell, O. NASA Langley, SCALPSS 1.1, NTRS 20260000410 · image26.gif"
+NTRS_NUM,BG1,agency_media,208,https://ntrs.nasa.gov/citations/20250011516,"Danehy, P. M., et al. NASA Langley, SCALPSS 1.1, NTRS 20250011516 · image17.gif"
+NTRS_TIFF,BG1,agency_media,8,https://ntrs.nasa.gov/citations/20250011516,"Danehy, P. M., et al. NASA Langley, SCALPSS 1.1, NTRS 20250011516 · image20.tiff & image21.tiff"

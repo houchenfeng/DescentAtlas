@@ -1,0 +1,351 @@
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = query => [...document.querySelectorAll(query)];
+  const mono = value => '<code>' + escape(value) + '</code>';
+  const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = n => n.toLocaleString('en-US');
+  const params = new URLSearchParams(location.search);
+  const langKey = 'descentatlas-lang';
+  let zh = params.get('lang') === 'zh';
+  if (!params.has('lang')) { try { zh = localStorage.getItem(langKey) === 'zh'; } catch {} }
+  const t = (en,cn) => zh ? cn : en;
+  const labels = new Map(all('[data-zh]').map(el=>[el,el.textContent]));
+  const small = window.matchMedia('(max-width:815px)');
+  const size = 10;
+  const missions = {
+    CE3:['Chang’e 3','嫦娥三号'], CE4:['Chang’e 4','嫦娥四号'], CE5:['Chang’e 5','嫦娥五号'], CE6:['Chang’e 6','嫦娥六号'],
+    SLIM:['SLIM','SLIM'], BG1:['Blue Ghost 1','蓝色幽灵一号'], M20:['Mars 2020','火星 2020'], MSL:['Curiosity','好奇号'],
+    H2:['Hayabusa2','隼鸟二号'], OREX:['OSIRIS-REx','OSIRIS-REx'], SIM:['Simulation','仿真']
+  };
+  const bodies = {Moon:'月球',Mars:'火星',Ryugu:'龙宫',Bennu:'贝努',Itokawa:'丝川',Eros:'爱神星'};
+  const sourceTypes = {
+    science_archive:['Science archive','科学归档'],agency_media:['Agency media','机构发布'],research_copy:['Research copy','科研副本'],render:['Rendered','仿真渲染']
+  };
+  const depthTypes = {
+    orbital_terrain:['Orbital terrain','轨道地形'],mixed_terrain:['Mixed terrain','多源地形'],local_terrain:['Local terrain','局部地形'],
+    shape_and_navigation:['Shape + navigation','形状模型与导航'],shape_and_spice:['Shape + SPICE','形状模型与 SPICE'],
+    shape_backplane:['Shape backplane','形状模型投影'],optical_reconstruction:['Optical reconstruction','光学重建'],render:['Rendered','仿真渲染'],unavailable:['Unavailable','缺失']
+  };
+  const levels = {
+    paired:['In window · paired','窗口内 · 有配对'],
+    missing:['In window · unpaired','窗口内 · 无配对'],
+    'outside-paired':['Outside · geometry','窗口外 · 有几何'],
+    'outside-missing':['Outside · no geometry','窗口外 · 无几何'],
+    geometry:['Any phase · geometry','任意阶段 · 有几何'],
+    'no-geometry':['Any phase · no geometry','任意阶段 · 无几何'],
+    candidate:['Evaluation candidate','评价候选']
+  };
+  const coverageTypes = {'50':['≥ 50%','≥ 50%'],'90':['≥ 90%','≥ 90%'],'100':['100%','100%'],'partial':['> 0% and < 100%','大于 0% 且不足 100%'],'0':['0%','0%']};
+  const selectDefs = {
+    mission:[missions,['All missions','全部任务']],status:[levels,['All states','全部状态']],
+    coverage:[coverageTypes,['All coverage','不限覆盖率']],source:[sourceTypes,['All sources','全部来源']]
+  };
+  const state = {domain:['real','sim'].includes(params.get('domain'))?params.get('domain'):'',
+    mission:'',status:'',coverage:'',source:'',q:(params.get('q')||'').slice(0,160), page:parseInt(params.get('page'),10)||1};
+  for(const [k,[dict]] of Object.entries(selectDefs)){
+    const v=params.get(k);
+    if(Object.hasOwn(dict,v))state[k]=v;
+  }
+  function reconcile(){
+    if (state.domain==='real'){
+      if(state.mission==='SIM')state.mission='';
+      if(state.source==='render')state.source='';
+    }else if(state.domain==='sim'){
+      if(state.mission!=='SIM')state.mission='';
+      if(state.source!=='render')state.source='';
+    }
+  }
+  reconcile();
+  const query = (current=false) => {
+    const u=new URLSearchParams();
+    if(zh||params.has('lang'))u.set('lang',zh?'zh':'en');
+    if(current&&selected!=null)u.set('q',frames[selected].uid);
+    else for(const key of Object.keys(state)) {
+      if(key==='page'&&state.page===1)continue;
+      if(state[key]!=='' )u.set(key,state[key]);
+    }
+    return u.size?'?'+u.toString().replace(/%2F/g,'/'):'';
+  };
+  function sync(){
+    try { history.replaceState(null,'',location.pathname+query()); } catch {}
+  }
+  function options(){
+    for(const [name,[dict,first]] of Object.entries(selectDefs)){
+      const el=$(name);
+      el.replaceChildren(new Option(t(...first),''));
+      for(const [v,entry]of Object.entries(dict)){
+        if(state.domain&&(name==='mission'||name==='source')){
+          if((state.domain==='sim') !== (v==='SIM'||v==='render'))continue;
+        }
+        el.add(new Option(t(...entry),v));
+      }
+      el.value=state[name];
+    }
+    for(const el of all('[data-domain]'))el.setAttribute('aria-pressed',String(el.dataset.domain===state.domain));
+  }
+  function translate(){
+    document.documentElement.lang=zh?'zh-CN':'en';
+    document.title=t('Frame catalogue · DescentAtlas','逐帧目录 · DescentAtlas');
+    for(const [el,en]of labels)el.textContent=zh?el.dataset.zh:en;
+    $('loading').textContent=t('Loading the local index…','正在加载本地索引…');
+    $('language').textContent=t('中文','EN');
+    $('language').setAttribute('aria-label',t('切换至中文','Switch to English'));
+    $('q').placeholder=t('Search UID, stream, camera or product','搜索 UID、相机序列、相机或产品号');
+    $('domains').setAttribute('aria-label',t('Data type','影像类型'));
+    $('prev').setAttribute('aria-label',t('Previous page','上一页'));
+    $('forward').setAttribute('aria-label',t('Next page','下一页'));
+    for(const a of all('.home'))a.href='./index.html?lang='+(zh?'zh':'en');
+    for(const a of all('.sample-link'))a.href='./index.html?lang='+(zh?'zh':'en')+'#download';
+    options();
+  }
+  let frames=[],raw,sources,terrain,fields,hashes,matched=[],selected=null,ready=false,failed=false,busy=false;
+  const percent = f => {
+    if(!f)return '0%';
+    if(f===1)return '100%';
+    const v=(100*f).toFixed(2);
+    return v==='0.00'?'<0.01%':v==='100.00'?'>99.99%':v+'%';
+  };
+  const codeIcon = name => '<svg class="ic" aria-hidden="true"><use href="#'+name+'"/></svg>';
+  const bar = f => '<span class="bar-bg"><i style="width:'+(100*f)+'%"></i></span>';
+  const map = (m,k) => m[k]?t(...m[k]):k;
+  function match(r,words){
+    if(state.domain&&state.domain!==r.domain)return false;
+    if(state.mission&&state.mission!==r.mission)return false;
+    if(state.source&&state.source!==r.asset_level)return false;
+    const s=state.status;
+    if(s==='geometry'){ if(!r.geometry)return false; }
+    else if(s==='no-geometry'){ if(r.geometry)return false; }
+    else if(s==='candidate'){ if(!r.candidate)return false; }
+    else if(s&&s!==r.status)return false;
+    const c=state.coverage;
+    if(c==='partial'){if(!r.fraction||r.fraction===1)return false;}
+    else if(c==='0'){if(r.fraction!==0)return false;}
+    else if(c&&r.fraction<Number(c)/100)return false;
+    return words.every(w=>r.search.includes(w));
+  }
+  function statusLabel(r){
+    if(r.domain==='sim')return t('Rendered pair','仿真配对');
+    if(r.status==='paired')return t('Paired','进近配对');
+    if(r.status==='missing')return t('Unpaired','进近未配对');
+    return r.geometry?t('Geometry','有几何'):t('No geometry','无几何');
+  }
+  function link(url,title){
+    if(!url||!url.startsWith('https://'))return '';
+    return '<a class="link" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(title)+codeIcon('out')+'</a>';
+  }
+  function detail(){
+    const root=$('record');
+    root.hidden=selected===null;
+    if(root.hidden){$('dock').append(root);return;}
+    const r=frames[selected],sim=r.domain==='sim',geo=r.geometry;
+    const yes=t('Yes','有'),no=t('No','无');
+    const values=[
+      [t('Stream','相机序列'),mono(r.sequence)],
+      [t('Sensor','相机'),mono(r.sensor)+' · '+r.width+' × '+r.height],
+      [t('Frame order','序列序号'),mono(r.order)],
+      [t('Window','进近窗口'),r.window?t('In window','窗口内'):t('Outside','窗口外')],
+      [t('Pose / depth','位姿 / 深度'),(r.pose_valid==='1'?yes:no)+' / '+(r.has_depth==='1'?yes:no)],
+      [t('Depth source','深度来源'),escape(map(depthTypes,r.depth_family))],
+      [t('Quality screen','质量筛选'),r.candidate?t('Candidate','评价候选'):t('Excluded','非候选')],
+      [t('Split','划分'),mono(r.split)]
+    ];
+    const [url,credit]=sim?terrain[r.site]:sources[r.source_credit];
+    const product=sim?r.site:r.product_id||r.source_file;
+    const source=sim?t('Terrain source','地形来源'):t('Image source','影像来源');
+    const provider=map(sourceTypes,r.asset_level);
+    const original=sim?'':link(r.archive_url,t('Archive file','归档文件'));
+    const region=r.source_parent_roi?t('Source rectangle','来源区域')+' '+mono(r.source_parent_roi):'';
+    const fr=r.source_frame?t('Media frame','媒体帧')+' '+mono(r.source_frame):'';
+    const sample=r.uid==='M20/M20_RDC_03240'?'DescentAtlas-Real-M20':/^SIM\/SIM_MPHX_PORT_02[456]$/.test(r.uid)?'DescentAtlas-Sim-MPHX':'';
+    root.innerHTML='<div class="picked-line"><span>'+t('FRAME DETAILS','观测详情')+'</span><a class="permalink" href="./catalogue.html'+escape(query(true))+'">'+t('Frame link','单帧链接')+codeIcon('out')+'</a><button type="button" id="close-detail" aria-label="'+t('Close details','收起详情')+'">'+codeIcon('close')+'</button></div>'+
+      '<h2 id="selected-id">'+escape(r.uid)+'</h2><p class="lead-info">'+escape(map(missions,r.mission))+' · '+escape(zh?bodies[r.body]:r.body)+' · '+escape(statusLabel(r))+'</p>'+
+      '<div class="cover-block"><div class="cover-title"><span>'+t('Valid depth','有效深度覆盖')+'</span><strong>'+escape(percent(r.fraction))+'</strong></div>'+bar(r.fraction)+
+      '<p>'+fmt(+r.valid_px)+' / '+fmt(r.width*r.height)+' '+t('pixels','像素')+'</p></div>'+
+      '<dl class="properties">'+values.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
+      '<div class="origin"><p class="provider">'+source+' · '+escape(provider)+'</p><p>'+escape(credit)+'</p>'+
+      (product?mono(product):'')+(r.source_file&&product!==r.source_file?mono(r.source_file):'')+
+      (fr?'<p>'+fr+'</p>':'')+(region?'<p>'+region+'</p>':'')+
+      '<div class="record-actions">'+link(url,sim?t('Terrain file','地形文件'):t('Source record','来源记录'))+original+
+      (sample?'<a class="link" href="./downloads/'+sample+'.zip" download>'+t('Sample ZIP','样例 ZIP')+codeIcon('download-icon')+'</a>':'')+'</div></div>';
+    if(small.matches){
+      const button=$('row-'+selected);
+      button.after(root);
+      $('close-detail').onclick=()=>{chosen(selected,false);button.focus()};
+    }else $('dock').append(root);
+  }
+
+  function chosen(i,open){
+    if(selected!==null){
+      const old=$('row-'+selected);
+      if(old)old.setAttribute('aria-pressed','false');
+    }
+    selected=open?i:null;
+    if(selected!==null)$('row-'+selected).setAttribute('aria-pressed','true');
+    detail();
+  }
+  function render(auto=true){
+    const pages=Math.max(1,Math.ceil(matched.length/size));
+    state.page=Math.max(1,Math.min(state.page,pages));
+    const start=(state.page-1)*size,rows=matched.slice(start,start+size);
+    $('dock').append($('record'));
+    if(auto||!rows.includes(selected)){
+      const focus=state.q.trim().toLowerCase();
+      const exact=focus?rows.find(i=>frames[i].uid.toLowerCase()===focus):undefined;
+      selected=exact??(small.matches&&rows.length!==1?null:(rows[0]??null));
+    }
+    $('rows').replaceChildren();
+    for(const i of rows){
+      const r=frames[i],btn=document.createElement('button');
+      btn.type='button';btn.className='result';btn.id='row-'+i;btn.setAttribute('aria-pressed',String(i===selected));
+      btn.setAttribute('aria-controls','record');
+      const c=r.geometry?'ok':r.window?'warning':'';
+      const windowName=r.domain==='sim'?t('Simulation','仿真'):r.window?t('In window','窗口内'):t('Outside','窗口外');
+      btn.innerHTML='<span>'+mono(r.uid)+'<small>'+escape(r.sequence)+'</small></span><span><b>'+escape(r.sensor)+'</b><small>'+r.width+' × '+r.height+'</small></span>'+
+        '<span class="state '+c+'"><b>'+escape(statusLabel(r))+'</b><small>'+windowName+'</small></span>'+
+        '<span class="percent">'+escape(percent(r.fraction))+bar(r.fraction)+'</span>'+codeIcon('next');
+      btn.onclick=()=>{
+        const was=btn.getBoundingClientRect().top;
+        const opening=(!small.matches||selected!==i);
+        chosen(i,opening);
+        if(small.matches&&opening){
+          const now=btn.getBoundingClientRect().top;
+          if(now<0||Math.abs(now-was)>10||now>window.innerHeight-180)btn.scrollIntoView({block:'start',behavior:'instant'});
+        }
+      };
+      btn.onkeydown=e=>{
+        if(!['ArrowUp','ArrowDown','Home','End','Escape'].includes(e.key))return;
+        e.preventDefault();
+        if(e.key==='Escape'&&small.matches){chosen(i,false);return}
+        const target=e.key==='Home'?0:e.key==='End'?rows.length-1:rows.indexOf(i)+(e.key==='ArrowUp'?-1:1);
+        if(rows[target]!==undefined){chosen(rows[target],true);$('row-'+rows[target]).focus();}
+      };
+      $('rows').append(btn);
+    }
+    detail();
+    $('count').textContent=fmt(matched.length);
+    $('count-noun').textContent=t(matched.length===1?'record':'records','条记录');
+    const sim=matched.reduce((a,i)=>a+(frames[i].domain==='sim'?1:0),0);
+    $('subtotal').textContent=fmt(matched.length-sim)+t(' flight',' 幅实拍')+' · '+fmt(sim)+t(' simulated',' 幅仿真');
+    $('paging').hidden=!rows.length;
+    $('empty').hidden=Boolean(rows.length);
+    $('dock').hidden=!rows.length;
+    $('export').disabled=busy||!rows.length;
+    $('export-status').textContent='';
+    $('page-no').max=pages;$('page-no').value=state.page;
+    $('pages').textContent='/ '+fmt(pages);
+    $('prev').disabled=state.page<=1;
+    $('forward').disabled=state.page>=pages;
+    $('range').textContent=fmt(start+1)+'–'+fmt(start+rows.length)+t(' of ',' / ')+fmt(matched.length);
+    sync();
+  }
+  function filter(reset=true){
+    if(!ready)return;
+    for(const id of Object.keys(selectDefs))$(id).title=$(id).selectedOptions[0].textContent;
+    if(reset)state.page=1;
+    const words=state.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    matched=[];
+    for(let i=0;i<frames.length;i++)if(match(frames[i],words))matched.push(i);
+    render();
+  }
+  function navigate(n){
+    if(!Number.isFinite(n))n=state.page;
+    state.page=Math.round(n);render();
+    $('results').focus({preventScroll:true});
+    $('results').scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function clear(){
+    state.domain='';state.q='';$('q').value='';
+    for(const field of Object.keys(selectDefs))state[field]='';
+    options();filter();$('q').focus();
+  }
+  function language(){
+    zh=!zh;params.set('lang',zh?'zh':'en');
+    try {localStorage.setItem(langKey,zh?'zh':'en')}catch{}
+    translate();
+    for(const id of Object.keys(selectDefs))$(id).title=$(id).selectedOptions[0].textContent;
+    if(ready)render(false);else if(failed)showError();
+  }
+  async function inflate(s){
+    const b=atob(s),bytes=new Uint8Array(b.length);
+    for(let i=0;i<b.length;i++)bytes[i]=b.charCodeAt(i);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function download(){
+    if(!matched.length||busy)return;
+    const indices=matched.slice();
+    busy=true;$('export').disabled=true;
+    $('export-status').textContent=t('Preparing CSV…','正在生成 CSV…');
+    try {
+      if(!hashes){
+        hashes=await inflate(window.DescentAtlasIndex[1]);
+        if(hashes.length!==frames.length*96)throw Error('Invalid hash table');
+        window.DescentAtlasIndex[1]=null;
+      }
+      const hex=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0'));
+      function hash(p){
+        let text='',any=0;
+        for(let j=0;j<32;j++){const n=hashes[p+j];any|=n;text+=hex[n]}
+        return any?text:'';
+      }
+      const csv=s=>/[\r\n,"]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
+      const chunks=[fields.join(',')+'\r\n'];
+      let block='';
+      for(let k=0;k<indices.length;k++){
+        const i=indices[k],p=i*96;
+        block+=raw[i].map(csv).join(',')+','+hash(p)+','+hash(p+32)+','+hash(p+64)+'\r\n';
+        if(k%1000===999){chunks.push(block);block='';await new Promise(ok=>setTimeout(ok,0))}
+      }
+      chunks.push(block);
+      const source=URL.createObjectURL(new Blob(chunks,{type:'text/csv;charset=utf-8'}));
+      const a=document.createElement('a');a.href=source;a.download='DescentAtlas-frames-'+indices.length+'.csv';document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(source),30000);
+      $('export-status').textContent=fmt(indices.length)+t(indices.length===1?' record · 41 columns':' records · 41 columns',' 条记录 · 41 列');
+    }catch{
+      $('export-status').textContent=t('Export unavailable. Download the full ZIP above.','无法导出，请下载上方完整目录。');
+    }finally{busy=false;$('export').disabled=!matched.length}
+  }
+  function showError(){
+    failed=true;
+    $('loading').hidden=false;
+    $('loading').textContent=t('The index could not load. Open this page in a current browser with the assets folder intact, or download the catalogue ZIP above.','索引加载失败。请保留完整 assets 文件夹并用新版浏览器打开，或下载上方目录 ZIP。');
+  }
+  function init(){
+    $('language').onclick=language;
+    $('q').value=state.q;
+    $('q').oninput=()=>{state.q=$('q').value;filter()};
+    $('search-form').onsubmit=e=>{e.preventDefault();state.q=$('q').value;filter()};
+    for(const b of all('[data-domain]'))b.onclick=()=>{state.domain=b.dataset.domain;reconcile();options();filter()};
+    for(const key of Object.keys(selectDefs))$(key).onchange=()=>{state[key]=$(key).value;filter()};
+    $('clear').onclick=clear;$('reset').onclick=clear;
+    $('prev').onclick=()=>navigate(state.page-1);
+    $('forward').onclick=()=>navigate(state.page+1);
+    $('page-no').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();navigate($('page-no').valueAsNumber);}};
+    $('page-no').onchange=()=>{if($('page-no').valueAsNumber!==state.page)navigate($('page-no').valueAsNumber)};
+    $('export').onclick=download;
+    small.addEventListener('change',()=>{if(ready)render()});
+    translate();
+  }
+  async function start(){
+    init();
+    const data=JSON.parse(new TextDecoder().decode(await inflate(window.DescentAtlasIndex[0])));
+    window.DescentAtlasIndex[0]=null;
+    fields=data.header;raw=data.rows;sources=data.sources;terrain=data.terrain;
+    if(raw.length!==24504||fields.length!==41)throw Error('Unexpected catalogue');
+    const keys=['uid','mission','body','domain','sequence','sensor','order','width','height','descent_segment','pose_valid','has_depth','valid_px','score_candidate','depth_family','asset_level','source_credit','source_file','product_id','archive_url','source_frame','source_parent_roi','site','split'];
+    const fieldsAt=keys.map(k=>fields.indexOf(k));
+    frames=raw.map(row=>{
+      const r={};
+      keys.forEach((k,j)=>{r[k]=row[fieldsAt[j]]});
+      r.window=r.descent_segment==='1';r.candidate=r.score_candidate==='1';
+      r.geometry=r.has_depth==='1'&&r.pose_valid==='1';
+      r.status=(r.window?'':'outside-')+(r.geometry?'paired':'missing');
+      r.fraction=Number(r.valid_px)/(Number(r.width)*Number(r.height));
+      r.search=[r.uid,r.sequence,r.sensor,r.product_id,r.source_file,r.mission,r.body,r.site].join(' ').toLowerCase();
+      return r;
+    });
+    ready=true;filter(false);$('loading').hidden=true;$('workspace').hidden=false;
+  }
+  start().catch(showError);
+})();

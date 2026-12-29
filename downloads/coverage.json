@@ -1,0 +1,192 @@
+{
+  "dataset": "DescentAtlas",
+  "version": "1.0",
+  "scope": "metadata",
+  "missions": [
+    {
+      "mission": "CE3",
+      "body": "Moon",
+      "frames": 4672,
+      "streams": 1,
+      "window": 3709,
+      "paired": 3669,
+      "candidates": 3661,
+      "missing": 40,
+      "all_pairs": 3669
+    },
+    {
+      "mission": "CE4",
+      "body": "Moon",
+      "frames": 5441,
+      "streams": 2,
+      "window": 3419,
+      "paired": 3418,
+      "candidates": 3364,
+      "missing": 1,
+      "all_pairs": 3418
+    },
+    {
+      "mission": "CE5",
+      "body": "Moon",
+      "frames": 679,
+      "streams": 5,
+      "window": 499,
+      "paired": 499,
+      "candidates": 488,
+      "missing": 0,
+      "all_pairs": 499
+    },
+    {
+      "mission": "CE6",
+      "body": "Moon",
+      "frames": 758,
+      "streams": 2,
+      "window": 510,
+      "paired": 510,
+      "candidates": 508,
+      "missing": 0,
+      "all_pairs": 510
+    },
+    {
+      "mission": "SLIM",
+      "body": "Moon",
+      "frames": 90,
+      "streams": 1,
+      "window": 90,
+      "paired": 89,
+      "candidates": 55,
+      "missing": 1,
+      "all_pairs": 89
+    },
+    {
+      "mission": "BG1",
+      "body": "Moon",
+      "frames": 1818,
+      "streams": 6,
+      "window": 1434,
+      "paired": 1016,
+      "candidates": 473,
+      "missing": 418,
+      "all_pairs": 1016
+    },
+    {
+      "mission": "M20",
+      "body": "Mars",
+      "frames": 4732,
+      "streams": 2,
+      "window": 4725,
+      "paired": 4435,
+      "candidates": 3883,
+      "missing": 290,
+      "all_pairs": 4435
+    },
+    {
+      "mission": "MSL",
+      "body": "Mars",
+      "frames": 626,
+      "streams": 1,
+      "window": 626,
+      "paired": 521,
+      "candidates": 441,
+      "missing": 105,
+      "all_pairs": 521
+    },
+    {
+      "mission": "H2",
+      "body": "Ryugu",
+      "frames": 632,
+      "streams": 35,
+      "window": 394,
+      "paired": 356,
+      "candidates": 224,
+      "missing": 38,
+      "all_pairs": 545
+    },
+    {
+      "mission": "OREX",
+      "body": "Bennu",
+      "frames": 302,
+      "streams": 8,
+      "window": 287,
+      "paired": 287,
+      "candidates": 224,
+      "missing": 0,
+      "all_pairs": 302
+    },
+    {
+      "mission": "SIM",
+      "body": "Mixed",
+      "frames": 4754,
+      "streams": 52,
+      "window": 4754,
+      "paired": 4754,
+      "candidates": 4754,
+      "missing": 0,
+      "all_pairs": 4754
+    }
+  ],
+  "real": {
+    "frames": 19750,
+    "streams": 63,
+    "window": 15693,
+    "paired": 14800,
+    "candidates": 13321,
+    "missing": 893,
+    "all_pairs": 15004,
+    "sources": {
+      "agency_media": 2119,
+      "research_copy": 91,
+      "science_archive": 17540
+    }
+  },
+  "simulation": {
+    "frames": 4754,
+    "streams": 52,
+    "window": 4754,
+    "paired": 4754,
+    "candidates": 4754,
+    "missing": 0,
+    "all_pairs": 4754,
+    "scenes": 13,
+    "terrains": 9,
+    "flights": 39,
+    "instants": 3506,
+    "stereo_pairs": 1248,
+    "splits": {
+      "sim_test": 1803,
+      "sim_train": 1835,
+      "sim_val": 1116
+    },
+    "bodies": [
+      {
+        "body": "Moon",
+        "frames": 1833,
+        "streams": 20
+      },
+      {
+        "body": "Mars",
+        "frames": 1454,
+        "streams": 16
+      },
+      {
+        "body": "Itokawa",
+        "frames": 728,
+        "streams": 8
+      },
+      {
+        "body": "Eros",
+        "frames": 739,
+        "streams": 8
+      }
+    ]
+  },
+  "total": {
+    "frames": 24504,
+    "streams": 115,
+    "window": 20447,
+    "paired": 19554,
+    "candidates": 18075,
+    "missing": 893,
+    "all_pairs": 19758
+  }
+}

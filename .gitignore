@@ -1,0 +1,8 @@
+Thumbs.db
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+.idea/
+.vscode/
+.playwright-cli/
