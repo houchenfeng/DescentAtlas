@@ -199,6 +199,7 @@ function language(){
  $('texture').title=tr('Switch relief and photo texture','切换起伏色彩和实拍纹理');$('texture').setAttribute('aria-label',$('texture').title);
  for(const a of all('a[href^="./sources.html"]'))a.href='./sources.html'+(zh?'?lang=zh':'?lang=en');
  for(const a of all('[data-catalogue]'))a.href=catalogue(a.dataset.catalogue);
+ for(const a of all('[data-gifs]'))a.href='./gifs.html?'+(a.dataset.gifs==='all'?'':'group='+a.dataset.gifs+'&')+'lang='+(zh?'zh':'en');
  if($('repo')?.hidden===false)$('nav').classList.add('published');
  $('filters').setAttribute('aria-label',tr('Filter by target','按目标天体筛选'));
  $('scene-choice').setAttribute('aria-label',tr('Frame','观测样例'));

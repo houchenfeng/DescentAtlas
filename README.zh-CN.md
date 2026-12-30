@@ -2,7 +2,7 @@
 
 **月球下降、火星着陆与小行星进近的影像、深度和相机位姿**
 
-[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
+[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [全部 59 个 GIF](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
 
 ![嫦娥六号降落相机拍摄的月面](assets/overview.jpg)
 

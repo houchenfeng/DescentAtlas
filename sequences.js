@@ -58,6 +58,7 @@
    for(const [id,a,b] of [['scope','Filter by world','按天体筛选'],['mission','Mission','任务'],['gate','Time reliability','时标'],['previous','Previous frame','上一帧'],['next','Next frame','下一帧'],['slider','Frame index','帧号'],['stream','Original camera stream','原始相机流'],['search','Find event or frame','检索序列或帧号'],['curve','Frame index and valid-pixel median depth in metres','帧号与有效像素深度中位数，单位米']])$(id).setAttribute('aria-label',tr(a,b));
    $('search').placeholder=tr('Event, UID or stream','序列、UID 或相机流');
    for(const id of ['back','home'])$(id).href='./index.html?lang='+lang();
+   $('gif-gallery').href='./gifs.html?lang='+lang();
    $('sources').href='./sources.html?lang='+lang();$('catalogue').href='./catalogue.html?lang='+lang();$('downloads').href='./index.html?lang='+lang()+'#download';
  }
  function filter(prefer,idx,keep=false){

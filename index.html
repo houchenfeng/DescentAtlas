@@ -23,6 +23,28 @@
 <script defer src="./assets/films.js"></script>
 <script defer src="./movies.js"></script>
 <script defer src="./terrain.js"></script>
+<style>
+.gallery-jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 19px}
+.gallery-jump a,.gif-badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:7px;font-weight:720;font-size:14px;line-height:1.45;white-space:nowrap}
+.gallery-jump a{padding:10px 15px;color:#174d49;background:#e9efea}
+.gallery-jump b{font:600 12px var(--mono);color:#58736e}
+.gallery-jump .gallery-primary,.gif-badge{color:#fff;background:#11645e}
+.gallery-primary:before{content:'';width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
+.gallery-jump a:hover,.gif-badge:hover{background:#153b36;color:#fff}
+.gallery-jump a:hover b{color:#fff}
+.gif-badge{font-size:13px;padding:8px 12px}
+@media(max-width:760px){.gallery-jump{gap:6px}.gallery-jump a{padding:9px 11px;font-size:13px}.gallery-jump b{font-size:11px}}
+@media(max-width:620px){.gallery-jump{display:grid;grid-template-columns:1fr 1fr}.gallery-jump .gallery-primary{grid-column:1/-1}.gallery-jump a{min-height:40px}.gif-badge{padding:7px 10px;font-size:12px}}
+
+@media(min-width:961px) and (max-width:1220px){.top .top-in{gap:18px}.top .top-in .utilities{gap:11px}.top .top-in nav,.top .top-in nav.published{gap:15px}.top .top-in nav a{font-size:13px;white-space:nowrap}.top .lang{padding-left:13px}}
+@media(min-width:736px) and (max-width:960px){
+ .wrap{width:90%}.top-in{height:63px;gap:0}.utilities{margin-left:auto}.lang{border:0;padding:8px 0}.hamb{display:grid;gap:5px;padding-block:10px}.hamb i{width:22px;background:currentColor;height:1.5px;display:block;transition:transform .2s}.hamb[aria-expanded=true] i:first-child{transform:translateY(3.25px) rotate(45deg)}.hamb[aria-expanded=true] i:last-child{transform:translateY(-3.25px) rotate(-45deg)}
+ .top nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:12px 5% 20px;border-bottom:1px solid var(--line);box-shadow:0 15px 22px #1630310b}
+ .top nav.open,.no-js .top nav{display:block}.top nav a{font-size:16px;padding:12px 0}.no-js .top nav{position:static;display:none}
+ }
+@media(max-width:500px){.top .utilities{gap:12px}.top .brand{font-size:18px;gap:6px}.top .brand img{width:29px;height:29px}}
+@media(max-width:380px){.top .utilities{gap:9px}.top .brand{font-size:16px;gap:4px}.top .brand img{width:25px;height:25px}.top .gif-badge{font-size:11.5px;padding:6px 8px}.top .lang{font-size:12px}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -49,6 +71,7 @@
    <a id="repo" hidden>GitHub<svg class="ic"><use href="#out"/></svg></a>
   </nav>
   <div class="utilities">
+   <a class="gif-badge" data-gifs="all" href="./gifs.html" data-zh="GIF 图册">GIF gallery</a>
    <button class="lang" id="lang" type="button" aria-label="切换至中文">中文</button>
    <button class="hamb" aria-expanded="false" aria-controls="nav" id="hamb" aria-label="Menu"><i></i><i></i></button>
   </div>
@@ -96,6 +119,13 @@
 <section class="wrap block" id="clips">
  <div class="sec-head"><div><p class="eyebrow"><b>01</b><span data-zh="59 个 GIF 预览">59 GIF previews</span></p><h2 data-zh="从高处接近地表">Approaching the surface</h2></div>
  <a class="link" data-sequences="" href="./sequences.html"><span data-zh="浏览全部 59 条序列">All 59 sequences</span> <svg class="ic"><use href="#arr"/></svg></a></div>
+<div class="gallery-jump">
+<a class="gallery-primary" data-gifs="all" href="./gifs.html"><span data-zh="浏览全部 59 条动图">View all 59 GIFs</span></a>
+<a data-gifs="moon" href="./gifs.html?group=moon"><span data-zh="月球实拍">Moon · real</span><b>6</b></a>
+<a data-gifs="mars" href="./gifs.html?group=mars"><span data-zh="火星实拍">Mars · real</span><b>2</b></a>
+<a data-gifs="asteroids" href="./gifs.html?group=asteroids"><span data-zh="小天体实拍">Asteroids · real</span><b>12</b></a>
+<a data-gifs="sim" href="./gifs.html?group=sim"><span data-zh="仿真">Simulation</span><b>39</b></a>
+</div>
  <div class="film-shell" data-player>
  <p class="film-intro" data-zh="一次下降对应一条序列和一个 GIF。嫦娥三至六号各一条。相机切换、悬停和短暂的深度回升都保留在原序列内。">Each descent has one sequence and one GIF. Chang’e 3 through 6 have one each. Camera changes, hovering and brief increases in depth remain in order.</p>
  <div class="film-list" id="film-list" role="group" aria-label="Sequence previews"></div>

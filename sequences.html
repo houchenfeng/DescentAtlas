@@ -7,11 +7,19 @@
  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./sequences.css">
  <script defer src="./assets/films.js"></script><script defer src="./assets/tracks.js"></script><script defer src="./sequences.js"></script>
+<style>
+.top-in #gif-gallery{display:inline-flex;align-items:center;padding:8px 12px;font-size:13px;white-space:nowrap;color:white;background:var(--teal);border-radius:7px;font-weight:720;margin-left:auto}
+.top-in #gif-gallery:hover{background:var(--ink)}.top .top-in #catalogue{margin-left:0}
+@media(max-width:735px){.top-in #gif-gallery{font-size:12px;padding:7px 10px}}
+@media(max-width:462px){.top .top-in #catalogue{display:none}.top-in .brand{gap:5px}.top-in #gif-gallery{padding:6px 9px}.top-in .lang{margin-left:0}}
+@media(max-width:355px){.top-in .brand{font-size:15px}.top-in .brand img{width:22px}.top-in{gap:7px}.top-in #gif-gallery{font-size:11px;padding:6px 8px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#active" data-zh="跳至当前序列">Jump to selected sequence</a>
 <header class="top"><div class="wrap top-in">
  <a class="brand" href="./index.html" id="home"><img src="./assets/mark.svg" alt="" width="34" height="34">DescentAtlas</a>
+ <a id="gif-gallery" href="./gifs.html" data-zh="GIF 图册">GIF gallery</a>
  <a id="catalogue" href="./catalogue.html" data-zh="逐帧目录">Catalogue</a>
  <a id="downloads" href="./index.html#download" data-zh="获取数据">Downloads</a>
  <button id="lang" class="lang" type="button">中文</button>

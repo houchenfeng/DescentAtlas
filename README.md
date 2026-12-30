@@ -2,7 +2,7 @@
 
 **Depth and Pose for Lunar Descent, Mars Landings and Asteroid Approaches**
 
-[Project page](https://houchenfeng.github.io/DescentAtlas/) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
+[Project page](https://houchenfeng.github.io/DescentAtlas/) · [All 59 GIFs](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=en) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
 
 ![Lunar surface from the Chang’e 6 landing camera](assets/overview.jpg)
 
