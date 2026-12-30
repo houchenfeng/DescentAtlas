@@ -4,6 +4,8 @@
 
 [Project page](https://houchenfeng.github.io/DescentAtlas/) · [All 59 GIFs](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=en) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
 
+The [multisensor pilot gallery](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=en) shows nine simulated descents at the Chang’e 6, Perseverance and OSIRIS-REx sites. Each site includes a registered pose replay, a vertical approach and a lateral divert. Three illumination settings share geometry. The pilot is separate from the 59 sequences in v1.0. Simulated depth describes the rendered terrain and cannot independently validate flight observations.
+
 ![Lunar surface from the Chang’e 6 landing camera](assets/overview.jpg)
 
 Follow [Chang’e 6 on the lunar farside](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) or [Perseverance over Jezero crater](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=M20&lang=en). DescentAtlas groups images by flight operation. Use `uid` to trace an observation to its camera, timing, source and available reference geometry.

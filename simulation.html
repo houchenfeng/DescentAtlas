@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DescentAtlas · Terrain simulations</title>
+<style>
+:root{--ink:#182f31;--sub:#48605f;--green:#09665e;--line:#cbd5cf;--paper:#f7f7f2;--warm:#a04122}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.6 system-ui,Arial,"Microsoft YaHei",sans-serif;color:var(--ink)}
+a,button{color:var(--green);font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+a:hover{text-decoration:underline}button{border:0;font-weight:bold;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+.contain{width:min(1260px,92%);margin:auto}header{border-bottom:1px solid var(--line)}
+nav,.right,.stat,.tabs,.row,.controls,.note,.foot,.headerline{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+nav,.headerline,.row,.controls,.note,.foot{justify-content:space-between}
+nav{min-height:74px;font-weight:650}nav .brand{color:var(--ink);font:800 24px Arial;letter-spacing:-1.15px;display:flex;align-items:center;gap:10px}
+.brand svg{width:32px}.right button{border-left:1px solid var(--line);padding-left:18px}
+h1,h2,h3,p,figure{margin:0}
+.hero{padding:42px 0 25px;display:grid;grid-template-columns:1.05fr 1fr;gap:4vw;align-items:end}
+h1{font-size:clamp(32px,3.25vw,51px);letter-spacing:-1.7px;line-height:1.14}
+.hero p{color:var(--sub);line-height:1.78;font-size:15px}
+.over{font:700 12px/1.8 Consolas,monospace;letter-spacing:1.4px;color:var(--warm);margin:0 0 9px}
+.tabs{gap:6px;flex-wrap:wrap}.tabs button,.play{font-size:14px;padding:9px 16px;border:1px solid var(--line);border-radius:7px;line-height:1.25}
+.tabs button[aria-pressed=true],.play{background:var(--ink);color:white;border-color:var(--ink)}
+.tabs button[aria-pressed=false]:hover{background:#e6f0eb}.play:hover{background:var(--green)}
+.headerline{border-bottom:1px solid var(--line);padding:3px 0 20px;color:var(--sub);font-size:13px}
+section{padding:23px 0 33px;border-bottom:1px solid var(--line)}h2{font-size:24px;letter-spacing:-.7px}
+.sub{color:var(--sub);font-size:14px}
+.note{margin-bottom:17px;gap:5px 19px}.note a{text-decoration:underline;text-underline-offset:4px}
+.example{margin-top:16px}.example summary{color:var(--green);font-size:15px;font-weight:bold;cursor:pointer;padding:8px 0}.example img{display:block;max-width:100%;width:auto;height:auto;margin:10px auto}.example p{color:var(--sub);font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.row,.controls{padding:12px 14px;gap:7px}
+.row h3{font-size:16px}.row span,.stat{font:13px "Cascadia Mono",Consolas,monospace;color:var(--sub)}
+.preview{padding:0;width:100%;line-height:0;display:flex;justify-content:center;background:#f6f6f0;border-block:1px solid #e5e8e2}
+.preview img{display:block;max-width:100%;width:auto;height:auto;object-fit:contain}
+.controls a{font-weight:600;font-size:13px}.controls{min-height:58px;gap:10px;padding-block:10px}
+.controls .play{font-size:13px;padding:8px 12px}.stat{font-size:12px;padding:0 14px 14px;color:var(--sub)}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:16px 42px;padding:28px 0;font-size:14px;color:var(--sub)}
+.explain h3{color:var(--ink);margin:0 0 6px}.foot{font-size:13px;padding:16px 0 25px;border-top:1px solid var(--line)}
+@media(max-width:1030px){.hero{display:block;padding-top:30px}.hero p{margin-top:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.right{font-size:14px}}
+@media(max-width:694px){nav{padding-block:13px;gap:8px}.right{gap:10px}.right button{padding-left:10px}.cards,.explain{grid-template-columns:minmax(0,1fr)}.hero p{font-size:14px}.tabs button{padding:8px 11px}.tabs{gap:5px}.headerline{gap:10px}h2{font-size:21px}.hero{padding-block:24px 20px}.right a{font-size:13px}nav .brand{font-size:21px}.contain{width:92%}}
+</style></head>
+<body id="top">
+<header><nav class="contain"><a class="brand" id="home" href="./index.html"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M3 23 22 33 41 23M3 30 22 40 41 30M3 16 14 10 Q22 20 30 10 L41 16 22 26Z" stroke="#153437" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="6" r="4.8" fill="#bc582c"/></svg>DescentAtlas</a><div class="right"><a href="./gifs.html" id="back"></a><button id="lang">中文</button></div></nav></header>
+<main class="contain"><div class="hero"><div><div class="over" id="over"></div><h1 id="title"></h1></div><p id="intro"></p></div>
+<div class="headerline"><div class="tabs" id="tabs" role="group"></div><span id="scale"></span></div>
+<div id="main"></div>
+<div class="explain"><div><h3 id="what"></h3><p id="bodytext"></p></div><div><h3 id="limits"></h3><p id="limittext"></p></div></div>
+<p class="sub" style="padding:0 0 20px"><span id="credits"></span> <a href="https://doi.org/10.5281/zenodo.14934337">Zhao et al. · Map1</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://doi.org/10.5066/P9REJ9JN">USGS · HiRISE</a>, <a href="https://doi.org/10.17189/ccya-fk09">NASA/JPL-Caltech · RDC</a>, <a href="https://astrogeology.usgs.gov/search/map/bennu-osiris-rex-ocams-photometric-mosaics-25cm">USGS · OCAMS</a>, <a href="https://science.nasa.gov/svs/osiris-rex-post-tag-briefing/">NASA/Goddard/University of Arizona · OSIRIS-REx</a>.</p>
+</main>
+<footer class="contain foot"><span id="legend"></span><a href="#top" id="up"></a></footer>
+<script>
+'use strict';
+const pilot=[{"id":"CE6_replay","flight":"replay","start":20.528810907616144,"end":5.784557079840373,"dur":10.0,"timed":false,"samples":22},{"id":"CE6_vertical","flight":"vertical","start":15.0,"end":3.8,"dur":11.0,"timed":false,"samples":22},{"id":"CE6_divert","flight":"divert","start":14.93723468783819,"end":3.8,"dur":11.0,"timed":false,"samples":22},{"id":"M20_replay","flight":"replay","start":600.634509833601,"end":69.87091064529312,"dur":14.775751,"timed":true,"samples":22},{"id":"M20_vertical","flight":"vertical","start":475.0,"end":62.0,"dur":16.0,"timed":false,"samples":22},{"id":"M20_divert","flight":"divert","start":473.7886820719988,"end":62.0,"dur":16.0,"timed":false,"samples":22},{"id":"OREX_replay","flight":"replay","start":15.25316949675383,"end":3.5632244210994726,"dur":115.0,"timed":false,"samples":22},{"id":"OREX_vertical","flight":"vertical","start":11.999999999999998,"end":3.3,"dur":105.0,"timed":false,"samples":22},{"id":"OREX_divert","flight":"divert","start":11.886706635497331,"end":3.3,"dur":105.0,"timed":false,"samples":22}],local=false;
+const $=x=>document.getElementById(x),params=new URLSearchParams(location.search),f=(n)=>Number(n).toFixed(1);
+const sites={CE6:['Moon','月球','Chang’e 6','嫦娥六号','3 cm','https://doi.org/10.5281/zenodo.14934337'],M20:['Mars','火星','Perseverance','毅力号','1 m','https://doi.org/10.5066/P9REJ9JN'],OREX:['Bennu','贝努','OSIRIS-REx','OSIRIS-REx','5 cm','https://naif.jpl.nasa.gov/pub/naif/pds/pds4/orex/orex_spice/spice_kernels/dsk/bennu_l_00050mm_alt_dtm_5595n04217_v021.xml']};
+let zh=params.get('lang')==='zh'||local,group=Object.hasOwn(sites,params.get('body'))?params.get('body'):'all',player;
+const tr=(en,cn)=>zh?cn:en,set=(id,en,cn)=>$(id).textContent=tr(en,cn),el=(tag,c,t)=>{const e=document.createElement(tag);if(c)e.className=c;if(t)e.textContent=t;return e};
+function stop(){if(player){player.im.src=player.poster;player.btn.textContent=tr('▶ Play GIF','▶ 播放');player.btn.setAttribute('aria-pressed','false');player.imgbtn.setAttribute('aria-pressed','false');player=null}}
+function makeCard(r){
+ const card=el('article'),row=el('div','row'),controls=el('div','controls'),im=new Image(),imgbtn=el('button','preview'),btn=el('button','play',tr('▶ Play GIF','▶ 播放'));
+ const path=local?'./Sequences/'+r.id+'/':'./assets/pilot/'+r.id+'/',poster=path+'poster.png',gif=path+'preview.gif';
+ const kind=({replay:tr('Pose replay','轨迹回放'),vertical:tr('Vertical descent','垂直下降'),divert:tr('Lateral divert','侧向机动')})[r.flight];
+ const title=sites[r.id.split('_')[0]][zh?1:0]+' · '+kind;
+ row.append(el('h3','',kind),el('span','',f(r.start)+' → '+f(r.end)+' m'));
+ im.src=poster;im.loading='lazy';im.width=704;im.height=382;im.alt=title+tr(' · image and optical depth',' · 图像与光轴深度');imgbtn.setAttribute('aria-label',title+' GIF');
+ imgbtn.append(im);btn.setAttribute('aria-pressed','false');imgbtn.setAttribute('aria-pressed','false');
+ imgbtn.onclick=btn.onclick=()=>{const playing=player?.btn===btn;stop();if(playing)return;player={btn,imgbtn,poster,im};im.src=gif;btn.textContent=tr('■ Still','■ 静帧');btn.setAttribute('aria-pressed','true');imgbtn.setAttribute('aria-pressed','true')};
+ let full=el('a','',local?tr('Sensors ↗','查看传感器 ↗'):tr('Full view ↗','完整画幅 ↗'));full.href=local?'./index.html?id='+r.id:gif;
+ let dl=el('a','','GIF ↓');dl.href=gif;dl.download=r.id+'.gif';
+ controls.append(btn,full,dl);
+ const note=el('div','stat',r.samples+' / 72 '+tr('samples','时刻')+' · '+f(r.dur)+' s · '+(r.timed?tr('RDC time','仪器时标'):tr('Simulated time','模拟时标')));
+ card.append(row,imgbtn,controls,note);return card
+}
+function build(){
+ stop();document.documentElement.lang=zh?'zh-CN':'en';const lang=zh?'zh':'en';
+ $('home').href='./index.html?lang='+lang;$('back').href=(local?'./index.html':'./gifs.html')+'?lang='+lang;
+ set('back',local?'Sensor viewer':'59 GIFs · v1.0',local?'查看传感器':'原库 59 个 GIF');set('lang','中文','EN');
+ set('over','SIMULATION PILOT   /   09 TRAJECTORIES','多传感器仿真试验  /  09 条航迹');
+ set('title','Three sites, nine descents','三处真实地形，九条下降航迹');document.title=$('title').textContent+' · DescentAtlas';
+ set('intro','Each site has a replay of registered camera poses, a vertical approach and a lateral divert. Each GIF pairs the full simulated camera view with optical depth. These pilot sequences are separate from the 59 descents in v1.0.','每处地形各有一条配准轨迹回放、一条垂直下降和一条侧向机动。动图左侧为仿真相机全幅，右侧为同一时刻的光轴深度。试验序列单列，未计入 v1.0 的 59 条。');
+ set('scale','Height above ground · metres','各卡片标注起止离地高度，单位为米');
+ set('what','What changes between flights?','相机和光照如何变化？');
+ set('bodytext','The virtual rig includes a mission-calibrated monocular view, rectified stereo, an equidistant fisheye, a rolling-shutter action camera, a flash lidar and a simulated event sensor. Only the mission Sun direction is shown here. Low and cross light reuse the same geometry.','单目复用任务内参。双目、鱼眼、卷帘快门运动相机、闪光激光雷达和事件相机均为虚拟传感器。动图使用任务太阳方向。另两种光照复用相同的轨迹与几何。');
+ set('limits','Reading the colours','怎样读深度色标？');
+ set('limittext','Purple is nearer, yellow is farther. Each frame shows its own metric scale. Depth describes the simulated terrain. Dust, the spacecraft and sampling hardware are omitted. The renders are not independent measurements of flight depth.','近紫远黄，每帧的刻度以米标注，范围随当前画面变化。深度对应仿真地表。机体、采样器和扬尘未建模。仿真结果不能当作实拍的独立测距真值。');
+ set('credits','Lunar science data provided by CNSA and SASTIND. Sources for local registration, terrain resampling and synthetic views include','月球科学数据由中国国家航天局、国家国防科技工业局提供。局部配准、地形重采样及着色使用以下来源。');
+ set('legend','22 ordered samples per GIF · illustrative playback speed','每条动图按序抽取 22 个时刻，播放速度仅用于预览');set('up','Back to top ↑','回到顶部 ↑');
+ $('tabs').replaceChildren();$('tabs').setAttribute('aria-label',tr('Target body','目标天体'));$('main').replaceChildren();
+ for(const key of ['all',...Object.keys(sites)]){
+  const button=el('button','',key==='all'?tr('All 9','全部 9'):sites[key][zh?1:0]+' 3');button.dataset.body=key;
+  button.setAttribute('aria-pressed',String(key===group));button.onclick=()=>{group=key;change()};$('tabs').append(button);
+  if(key==='all'||(group!=='all'&&group!==key))continue;
+  const a=sites[key],sec=el('section'),head=el('div','note'),cards=el('div','cards');
+  const cite=el('a','sub',tr('Terrain grid · ','地形格距 · ')+a[4]+' ↗');cite.href=a[5];
+  head.append(el('h2','',a[zh?1:0]+' · '+a[zh?3:2]),cite);
+  for(const r of pilot.filter(v=>v.id.startsWith(key+'_')))cards.append(makeCard(r));
+  const ex=el('details','example'),cap=el('summary','',tr('Compare stereo, fisheye, action camera and lidar','查看同一时刻的双目、鱼眼、运动相机与激光测距'));
+  const panel=el('a'),fig=new Image();fig.loading='lazy';fig.alt=cap.textContent;fig.src=(local?'./Sequences/':'./assets/pilot/')+key+'_replay/modalities.jpg';panel.href=fig.src;panel.append(fig);
+  ex.append(cap,panel,el('p','',tr('Registered flight · frame 034. The lower row compares illumination and shows the measured range of the virtual lidar. Click for full resolution.','配准航迹第 034 帧。上排为双目左右图、鱼眼和运动相机，下排展示三种光照及虚拟激光雷达的回波距离。点击图片看完整画幅。')));
+  sec.append(head,cards,ex);$('main').append(sec)
+ }
+}
+function change(){if(location.protocol.startsWith('http')){const u=new URL(location.href);u.searchParams.set('lang',zh?'zh':'en');u.searchParams.set('body',group);history.replaceState(null,'',u)}build()}
+$('lang').onclick=()=>{zh=!zh;change()};build()
+</script></body></html>

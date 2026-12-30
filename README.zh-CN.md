@@ -4,6 +4,8 @@
 
 [中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [全部 59 个 GIF](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
 
+[多传感器仿真试验 · 9 个 GIF](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=zh)单独展示嫦娥六号、毅力号和 OSIRIS-REx 三个任务区域的合成视图。每处含配准轨迹回放、垂直下降和侧向机动。三种日照共用几何。试验数据与 v1.0 的 59 条序列分开统计。光轴深度对应仿真场景，不构成实拍的独立真值。
+
 ![嫦娥六号降落相机拍摄的月面](assets/overview.jpg)
 
 从[嫦娥六号接近月背](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh)到[毅力号降落火星](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=M20&lang=zh)，DescentAtlas 按实际飞行作业组织影像。用 `uid` 回查原始观测、相机、时标、来源和可用的几何参考。

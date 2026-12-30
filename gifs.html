@@ -100,6 +100,7 @@ h1:lang(zh){letter-spacing:0}
 <main class="container">
 <div class="intro"><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div>
 <p id="intro"></p></div>
+<a id="pilot" href="./simulation.html" style="display:inline-block;margin:0 0 18px;color:#944321;text-decoration:underline;text-underline-offset:4px;font-weight:700;font-size:14px"></a>
 <div class="filters" id="filters"><div class="group" role="group" id="groups"></div>
 <label class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.3 15.3 6 6"/></svg>
 <input type="search" autocomplete="off" id="q" maxlength="100"></label></div>
@@ -249,6 +250,7 @@ h1:lang(zh){letter-spacing:0}
   set('skip','Skip to filters','跳到筛选');
   set('title','Descent GIF gallery','下降动图图册');
   document.title=$('title').textContent+' · DescentAtlas';
+  $('pilot').href=linkTo('simulation');set('pilot','New pilot · 9 simulated approaches over the Moon, Mars and Bennu ↗','新增试验 · 月球、火星、贝努的 9 条多传感器下降仿真 ↗');
   set('kicker','20 observed approaches   /   39 simulated flights','20 次实拍进近　/　39 次仿真飞行');
   set('intro','One GIF per descent. Choose a cover to play it here. The 1,271 preview frames use 1,505 source images, including simultaneous stereo pairs.','每次下降一条 GIF，点击封面即可原位播放。1,271 个播放画面取自 1,505 张影像，其中双目画面同时使用左右两图。');
   set('sequence','Sequences','下降序列');
