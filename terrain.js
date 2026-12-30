@@ -1,6 +1,6 @@
 "use strict";
 // Measured CE6 LCAM and M20 RDC grids. The display rotates a 3D surface.
-// Heights are relative to a fitted plane, and the gain changes only the display.
+// Use identical units on every axis. Only the colour scale is plane-relative.
 (() => {
  const $=id=>document.getElementById(id);
  const box=$('scene'),initial=$('surface');
@@ -39,7 +39,7 @@
   const u=Math.min(palette.length-2,Math.floor(f));
   for(let k=0;k<3;k++)colors[i+k]=Math.round(palette[u][k]*(1+u-f)+palette[u+1][k]*(f-u));
  }
- let yaw=m.yaw, tilt=m.tilt, gain=m.amp, tex=false, drag=null, pending=0, latest=null;
+ let yaw=m.yaw, tilt=m.tilt, tex=false, drag=null, pending=0, latest=null;
  const gl=c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
  const g=gl?null:c.getContext('2d',{alpha:true});
  const screen=new Float32Array(points.length);
@@ -55,17 +55,16 @@
    in vec3 p,normal,color,photo;
    uniform vec4 crop;
    uniform vec4 cs;
-   uniform float gain;
    uniform bool tex;
    out vec3 surface;
    void main(){
     vec2 q=vec2(dot(p.xy,cs.xy),dot(p.xy,vec2(-cs.y,cs.x)));
-    float up=p.z*gain;
+    float up=p.z;
     float sy=q.y*cs.z-up*cs.w;
     float depth=q.y*cs.w+up*cs.z;
     gl_Position=vec4((q.x-crop.x)*crop.z,(crop.y-sy)*crop.w,-depth/2048.,1.);
     vec3 l=normalize(vec3(-.535,-.565,.626));
-    vec3 n=normalize(vec3(normal.xy*gain,normal.z+1.e-10));
+    vec3 n=normalize(vec3(normal.xy,normal.z+1.e-10));
     surface=tex?photo:color*(.67+.48*dot(n,l));
    }`);
   shader(gl.FRAGMENT_SHADER,`#version 300 es
@@ -83,11 +82,11 @@
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,tri,gl.STATIC_DRAW);
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
-  const ul=name=>gl.getUniformLocation(program,name),vals=['crop','cs','gain','tex'].map(ul);
+  const ul=name=>gl.getUniformLocation(program,name),vals=['crop','cs','tex'].map(ul);
   return ({W,H,ca,sa,st,ct,xc,yc,fit})=>{
    gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform4f(vals[0],xc,yc,fit*2/W,fit*2/H);gl.uniform4f(vals[1],ca,sa,st,ct);
-   gl.uniform1f(vals[2],gain);gl.uniform1i(vals[3],tex?1:0);
+   gl.uniform1i(vals[2],tex?1:0);
    gl.drawElements(gl.TRIANGLES,tri.length,gl.UNSIGNED_INT,0);
   };
  }
@@ -99,7 +98,7 @@
   const shade=new Uint8ClampedArray(points.length);
   for(let i=0;i<points.length;i+=3){
    pt[i]=(pt[i]-xc)*fit+W*.5;pt[i+1]=(pt[i+1]-yc)*fit+H*.5;
-   const x=normals[i]*gain,y=normals[i+1]*gain,z=normals[i+2];
+   const x=normals[i],y=normals[i+1],z=normals[i+2];
    const light=.67+.48*(-.535*x-.565*y+.626*z)/Math.sqrt(x*x+y*y+z*z+1e-24);
    for(let k=i;k<i+3;k++)shade[k]=tex?photo[k]:colors[k]*light;
   }
@@ -138,7 +137,7 @@
   const ca=Math.cos(yaw),sa=Math.sin(yaw),st=Math.sin(tilt),ct=Math.cos(tilt);
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for(let i=0;i<points.length;i+=3){
-   const x=ca*points[i]+sa*points[i+1],d=-sa*points[i]+ca*points[i+1],z=points[i+2]*gain,y=d*st-z*ct;
+   const x=ca*points[i]+sa*points[i+1],d=-sa*points[i]+ca*points[i+1],z=points[i+2],y=d*st-z*ct;
    screen[i]=x;screen[i+1]=y;screen[i+2]=d*ct+z*st;
    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
   }
@@ -150,7 +149,7 @@
   const step=dec*[1,2,5,10].filter(v=>v<=span/dec).pop();
   $('ruler').firstElementChild.style.width=step*fit/ratio+'px';
   $('ruler').lastElementChild.textContent=step+' m';
-  c.dataset.rendered=String(n);c.dataset.renderer=gl?'WebGL2':'2D';c.dataset.angle=yaw.toFixed(3);
+  c.dataset.axisScale='1:1:1';c.dataset.rendered=String(n);c.dataset.renderer=gl?'WebGL2':'2D';c.dataset.angle=yaw.toFixed(3);
  }
  function request(){if(!pending)pending=requestAnimationFrame(draw)}
  function swap(on){
@@ -160,7 +159,7 @@
   request();
  }
  function reset(){
-  yaw=m.yaw;tilt=m.tilt;gain=m.amp;$('amp').value=String(gain);swap(false);
+  yaw=m.yaw;tilt=m.tilt;swap(false);
  }
  const stop=e=>{if(drag&&drag.id===e.pointerId){drag=null;request()}};
  c.addEventListener('pointerdown',e=>{
@@ -186,7 +185,7 @@
  const controls=document.querySelector('.terrain-controls');
  function visible(ok){
   if(c!==activeCanvas)return;
-  c.hidden=!ok;$('poster').hidden=ok;$('amp').disabled=!ok;
+  c.hidden=!ok;$('poster').hidden=ok;
   for (const el of [controls,$('ruler'),$('instructions')])el.hidden=!ok;
  }
  if(gl){
@@ -197,12 +196,12 @@
  return function activate(){
     $('texture').onclick=()=>swap(!tex);
     $('reset').onclick=reset;
-    $('amp').onchange=()=>{gain=Number($('amp').value);request()};
-    $('amp').value=String(gain);swap(tex);draw();visible(true);
+
+    swap(tex);draw();visible(true);
  };
  }
  function presentStatic(){
-   activeCanvas.hidden=true;$('poster').hidden=false;$('amp').disabled=true;
+   activeCanvas.hidden=true;$('poster').hidden=false;
    for(const el of [document.querySelector('.terrain-controls'),$('ruler'),$('instructions')])el.hidden=true;
    $('rgb-key').hidden=true;$('relief-key').hidden=false;
    document.querySelector('.leg>span:first-child').hidden=false;
@@ -218,7 +217,7 @@
   $('scene').dataset.world=moon?'Moon':'Mars';
   $('legend-low').textContent=moon?'−0.78':'−10.7';
   $('legend-high').textContent=moon?'+0.35 m':'+9.6 m';
-  $('amp').value=moon?'4':'8';
+
   document.querySelectorAll('button[data-world]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.world===id)));
   document.querySelectorAll('[data-world-id]').forEach(el=>el.hidden=el.dataset.worldId!==id);
   presentStatic();

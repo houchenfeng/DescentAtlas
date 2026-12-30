@@ -49,3 +49,9 @@
 }
 @media(max-width:380px){.world-picker button{padding:6px 7px;gap:5px}.scene-id{font-size:10px;letter-spacing:0}.film-stage figcaption{gap:7px;font-size:11px}.film-shell #get-gif{font-size:10px}.film-list button{padding:8px}.hero .btn{font-size:12px;padding-inline:10px}}
 @media print{.film-stage img{max-height:300px;object-fit:contain}.film-list,.film-stage figcaption{display:none}.worlds section,.film{break-inside:avoid}}
+.film-intro{font-size:15px;line-height:1.7;color:var(--muted);margin:-6px 0 20px}.film-stage img{width:auto;max-width:100%;margin:auto}
+.film-list select{font:650 14px/1.26 var(--sans);color:var(--ink);background:#fff;border:1px solid #a9c0b4;border-radius:7px;max-width:100%;min-width:170px;min-height:40px;padding:8px 12px;flex:1}
+.film-list button[data-turn]{font-size:19px;min-width:42px;min-height:40px;padding:4px 8px}
+.film-list button[data-turn]:disabled{opacity:.38;cursor:default}.film-stage figcaption{flex-wrap:wrap;gap:5px 13px}.film-stage{padding-inline:10px}
+@media(max-width:900px){.film-list select{flex-basis:65%;order:2}.film-list button[data-turn]{order:3}.film-list .quick-start{order:1}.film-list{justify-content:flex-start}.film-intro{font-size:14px}}
+@media(max-width:540px){.film-list select{flex:1;min-width:0}.film-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.film-list button.quick-start{font-size:12px;padding-inline:2px}.film-list button[data-turn]{grid-column:span 1;min-height:37px}.film-list select{grid-column:span 4;width:100%}.film-list button[data-turn]{display:none}}

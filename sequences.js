@@ -1,228 +1,275 @@
 "use strict";
-(()=>{
- const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
- const search=new URLSearchParams(location.search);
- let zh=search.get('lang')==='zh';
- if(!search.has('lang')){try{zh=localStorage.getItem('descentatlas-lang')==='zh'}catch{}}
- const lang=()=>zh?'zh':'en', tr=(en,cn)=>zh?cn:en, num=n=>n.toLocaleString('en-US');
- const labels=new Map($$('[data-zh]').map(el=>[el,el.textContent]));
- const list=window.trackList, frames=window.trackArray;
- const films=new Map(window.atlasFilms.map(v=>[v.clip_id,v]));
- const names={CE3:['Chang’e 3','嫦娥三号'],CE4:['Chang’e 4','嫦娥四号'],CE5:['Chang’e 5','嫦娥五号'],CE6:['Chang’e 6','嫦娥六号'],SLIM:['SLIM','SLIM'],BG1:['Blue Ghost 1','蓝色幽灵一号'],MSL:['Curiosity','好奇号'],M20:['Mars 2020','毅力号'],H2:['Hayabusa2','隼鸟二号'],OREX:['OSIRIS-REx','OSIRIS-REx'],SIM:['Simulation','仿真']};
- const bodies={Moon:['Moon','月球'],Mars:['Mars','火星'],Ryugu:['Ryugu','龙宫'],Bennu:['Bennu','贝努'],Itokawa:['Itokawa','丝川'],Eros:['Eros','爱神星']};
- const gates={order_only:['Frame order only','仅帧序'],instrument_time:['Instrument time','仪器时标'],sim_time:['Simulation time','仿真时间']};
- const local=(obj,key)=>obj[key]?obj[key][Number(zh)]:key;
- const rowBody=t=>t[4]==='sim'?'sim':(['Moon','Mars'].includes(t[2])?t[2]:'small');
- const title=t=>local(names,t[1])+' · '+(t[4]==='sim'?local(bodies,t[2])+' · ':'')+t[5];
+(() => {
+ const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+ const opts=new URLSearchParams(location.search), events=window.atlasFilms, bank=window.eventTracks;
+ const lex=all('[data-zh]').map(el=>[el,el.textContent]);
+ let zh=opts.get('lang')==='zh';
+ if(!opts.has('lang'))try{zh=localStorage.getItem('descentatlas-lang')==='zh'}catch{}
+ const tr=(a,b)=>zh?b:a,lang=()=>zh?'zh':'en', name=e=>zh?e.name_zh:e.name_en;
+ const fmt=n=>Number(n).toLocaleString('en-US'), dec=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+ const color=['#12685f','#c45429','#465cab','#975283','#4b782e','#95550b','#545568'];
+ const cat=e=>e.domain==='sim'?'sim':(['Moon','Mars'].includes(e.body)?e.body:'small');
+ const world=e=>zh?({Moon:'月球',Mars:'火星',Ryugu:'龙宫',Bennu:'贝努',Eros:'爱神星',Itokawa:'丝川'})[e.body]:e.body;
+ const key=Object.fromEntries(bank.keys.map((k,i)=>[k,i]));
+ const map=new Map(events.map(e=>[e.id,e]));
+ const get=(k,i)=>Object.fromEntries(bank.keys.map((p,j)=>[p,bank.records[k][i][j]]));
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let playing=!motion.matches, film=null;
- let scope=search.get('body')||((search.get('domain')==='sim')?'sim':'');
- if(!$$('#scope button').some(n=>n.dataset.body===scope))scope='';
- let current=list.findIndex(t=>t[0]===(search.get('clip')||'CE6_M1_0401-0415'));
- let frame=Number(search.get('frame')||0);
- const invalidClip=search.has('clip')&&current<0;
- let result=[],coords=null,first=true;
- const ids=list.map((_,i)=>i);
- if(!Array.isArray(frames)||frames.length!==list.length||list.some((v,i)=>v[14]!==frames[i].length)){
-  $('issue').hidden=false;$('issue').textContent=tr('Sequence data incomplete. Refresh the page or use the CSV.','数据未完整加载，请刷新或下载 CSV。');return;
- }
- const text=(id,v)=>{$(id).textContent=v};
- function controls(){
-  document.documentElement.lang=zh?'zh-CN':'en';
-  document.title=tr('Descent sequences','下降序列')+' · DescentAtlas';
-  labels.forEach((en,el)=>el.textContent=zh?el.dataset.zh:en);
-  text('lang',tr('中文','EN'));
-  $('home').href=$('back').href='./index.html?lang='+lang();
-  $('downloads').href=$('home').href+'#download';
-  $('catalogue').href='./catalogue.html?lang='+lang();
-  $('sources').href='./sources.html?lang='+lang();
-  $('search').placeholder=tr('Sequence or frame','片段编号或原始帧号');
-  const attr=(id,en,cn)=>$(id).setAttribute('aria-label',tr(en,cn));
-  attr('search','Search sequence or frame','搜索片段或帧');
-  attr('mission','Mission','任务');attr('gate','Time reliability','时标类别');
-  attr('slider','Local frame index','局部帧号');attr('previous','Previous frame','上一帧');attr('next','Next frame','下一帧');
-  attr('scope','Subset','数据子集');attr('matches','Choose sequence','选择片段');attr('curve','Median depth, metres','深度中位数，米');
-  const mission=first?search.get('mission'):$('mission').value, gate=first?search.get('gate'):$('gate').value;
-  $('mission').replaceChildren(new Option(tr('All missions','全部任务'),''));
-  for(const m of new Set(list.filter(t=>!scope||rowBody(t)===scope).map(t=>t[1])))$('mission').add(new Option(local(names,m),m));
-  if(mission&&[...$('mission').options].some(e=>e.value===mission))$('mission').value=mission;
-  $('gate').replaceChildren(new Option(tr('All time labels','全部时标'),''));
-  for(const v of Object.keys(gates))$('gate').add(new Option(local(gates,v),v));
-  if(gate&&Object.hasOwn(gates,gate))$('gate').value=gate;
-  if(first){
-   $('gif').checked=search.get('gif')==='1';
-   $('search').value=(search.get('q')||search.get('uid')||(invalidClip?search.get('clip'):'')).slice(0,150);
-  }
-  $$('#scope button').forEach(b=>b.setAttribute('aria-pressed',String(scope===b.dataset.body)));
- }
- function writeUrl(){
-  if(!location.protocol.startsWith('http'))return;
-  const u=new URL(location.href); u.search='';
-  const kv={clip:current>=0?list[current][0]:'',lang:lang(),body:scope,mission:$('mission').value,gate:$('gate').value,q:$('search').value.trim(),gif:$('gif').checked?'1':'',frame:current>=0&&(frame||$('search').value.trim())?String(frame):''};
-  for(const [k,v] of Object.entries(kv))if(v)u.searchParams.set(k,v);
-  try{history.replaceState(null,'',u)}catch{}
- }
- function rebuild(locate=false){
-  const news=$('search').value.trim().toLowerCase(), mission=$('mission').value, gate=$('gate').value;
-  result=ids.filter(i=>{
-   const t=list[i];
-   if(scope&&rowBody(t)!==scope||mission&&mission!==t[1]||gate&&gate!==t[6]||$('gif').checked&&!films.has(t[0]))return false;
-   if(!news)return true;
-   return [t[0],t[1],t[2],t[3],t[5],t[9],t[10],t[13],t[20],...(names[t[1]]||[]),...(bodies[t[2]]||[])].join(' ').toLowerCase().includes(news)||frames[i].some(r=>r[0].toLowerCase().includes(news));
-  });
-  const count=result.reduce((n,i)=>n+list[i][14],0);
-  text('count',result.length+tr(' clips · ',' 段 · ')+num(count)+tr(' frames',' 帧'));
-  $('browser').hidden=!result.length;
-  $('issue').hidden=!!result.length;
-  if(!result.length){
-   current=-1;frame=0;$('matches').replaceChildren();$('anim').removeAttribute('src');
-   text('issue',tr('No sequences match. Clear the search or reset the filters.','没有符合条件的下降段，可清除搜索或重置筛选。'));writeUrl();return;
-  }
-  if(!result.includes(current)){current=result[0];frame=0}
-  if(news&&(locate||(first&&!search.has('frame')))){
-   const exact=result.find(i=>list[i][0].toLowerCase()===news||frames[i].some(r=>r[0].toLowerCase()===news));
-   if(exact!==undefined){
-    current=exact; const f=frames[exact].findIndex(r=>r[0].toLowerCase()===news);if(f>=0)frame=f;
+ let playing=!motion.matches, group=opts.get('body')||'', picked=opts.get('event')||'', stream=opts.get('stream')||'';
+ let frames=[],view=[],selected=0,chart=null,current=null, matches=[], query=opts.get('q')||'';
+ const cv=document.createElement('canvas');$('curve').append(cv);
+ let preferred=opts.get('frame'),legacy=opts.get('clip'),uid=opts.get('uid'), warning='';
+ if(uid||legacy){
+   let hit=false;
+   for(const e of events){
+     const a=bank.records[e.id];
+     const ix=[];
+     for(let i=0;i<a.length;i++)if(uid?a[i][key.uid]===uid:a[i][key.strict_window]===legacy)ix.push(i);
+     if(ix.length){
+       picked=e.id;preferred=uid?ix[0]:ix[Math.min(ix.length-1,Math.max(0,Math.floor(Number(preferred)||0)))];
+       group='';stream='';hit=true;break;
+     }
    }
-  }
-  const parts=document.createDocumentFragment();
-  for(const i of result){
-   const t=list[i],b=document.createElement('button');b.type='button';b.dataset.index=i;
-   const n=document.createElement('em');n.textContent=num(t[14])+tr(' fr',' 帧');
-   const h=document.createElement('strong');h.textContent=title(t);
-   if(films.has(t[0])){const mark=document.createElement('i');mark.textContent='GIF';h.append(mark)}
-   const c=document.createElement('small');c.textContent=t[0];
-   b.append(n,h,c);b.onclick=()=>{current=i;frame=0;select();if(innerWidth<=735)$('active').scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'})};
-   parts.append(b);
-  }
-  $('matches').replaceChildren(parts);select();
-  centerChoice();
+   if(!hit)warning=tr('No matching descent record.','未找到对应的下降记录。');
  }
- function centerChoice(){
-  if(current<0||$('browser').hidden)return;
-  const chosen=$('matches').querySelector('[aria-pressed=true]'), parent=$('matches');
-  if(chosen)parent.scrollTop+=chosen.getBoundingClientRect().top-parent.getBoundingClientRect().top-(parent.clientHeight-chosen.offsetHeight)/2;
+ if(!['Moon','Mars','small','sim',''].includes(group))group='';
+ if(picked&&!map.has(picked)){warning=tr('Unknown descent.','未找到对应序列。');picked=''}
+ if(!picked&&!group&&!opts.has('mission'))picked='CE6';
+ $('search').value=query;
+ function optionMenus(){
+   const mission=$('mission').value||opts.get('mission')||'',gate=$('gate').value||opts.get('gate')||'';
+   $('mission').replaceChildren(new Option(tr('All missions','全部任务'),''));
+   for (const m of new Set(events.map(e=>e.mission)))$('mission').append(new Option(m,m));
+   $('gate').replaceChildren(new Option(tr('All clocks','全部时标'),''),new Option(tr('Order only','仅帧序'),'order_only'),new Option(tr('Intervals','有效间隔'),'interval_ok'));
+   for(const [id,x] of [['gate',gate],['mission',mission]])if(Array.from($(id).options).some(o=>o.value===x))$(id).value=x;
  }
- function select(){
-  const t=list[current];
-  $$('#matches button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===current)));
-  if(!Number.isInteger(frame)||frame<0||frame>=t[14])frame=0;
-  text('context',local(bodies,t[2])+' / '+local(names,t[1])+' · '+t[5]);
-  text('clip-name',t[0]);
-  text('spec',t[7]+' × '+t[8]+'  ·  '+num(t[14])+tr(' frames',' 帧')+'  ·  '+local(gates,t[6])+(t[18]!==''?'  ·  '+Number(t[18]).toFixed(3)+' s':''));
-  text('delta','↓ '+((1-t[16]/t[15])*100).toFixed(1)+'%');
-  text('clock-title',t[6]==='order_only'?tr('Stream order','流内序号'):tr('Elapsed','相对时间'));
-  text('gate-note',t[6]==='order_only'?tr('Read the horizontal axis as frame index. Repeated or coarse labels do not support speed or frame-rate estimates.','横轴为段内帧号。原始时间标签可能重复或精度不足，请勿据此推算速度或帧率。'):tr('Horizontal axis shows frame index. Use elapsed time for time-dependent measurements.','横轴为段内帧号。涉及速度等时序指标时，请使用每帧的相对时间。'));
-  text('records',tr('View all '+num(t[14])+' records →','查看本段全部 '+num(t[14])+' 条记录 →'));
-  $('records').href='./catalogue.html?clip='+encodeURIComponent(t[0])+'&lang='+lang();
-  $('fields').replaceChildren();
-  for(const [a,b] of [[tr('Folder','目录'),'Sequences/'+t[13]+'/'],[tr('Reference','主参考'),t[10]],[tr('Phase','阶段'),t[19]],[tr('Split · group','划分与分组'),t[9]+' · '+t[20]],[tr('Approach proxy','接近指标'),frames[current][0][8]],[tr('Min. coverage','最小覆盖率'),(100*t[17]).toFixed(2)+'%']]){
-   const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;$('fields').append(dt,dd);
-  }
-  text('run','cd "Sequences/'+t[13]+'"\npython evaluate.py --check\npython evaluate.py --pred ./predictions --out ./result.json\npython evaluate.py --poses ./predicted_poses.npz');
-  $('slider').max=t[14]-1;
-  film=films.get(t[0]);
-  $('movie').hidden=$('go-gif').hidden=!film;
-  if(film){
-   $('savegif').href='./assets/clips/'+film.id+'.gif';
-   $('anim').width=film.width;$('anim').height=film.height;
-   $('anim').alt=t[0]+tr(' · Image and optical Z',' · 影像与光轴深度');
-   text('gif-count',film.shown+' / '+num(film.frames)+tr(' frames shown',' 帧展示'));
-   play();
-  }else $('anim').removeAttribute('src');
-  renderCurve();point(frame);
+ function params(){
+   if(!location.protocol.startsWith('http'))return;
+   const u=new URL(location.href);u.search='';
+   for(const [p,v] of Object.entries({event:picked,frame:view[selected]?.frame_idx||'',stream,body:group,mission:$('mission').value,gate:$('gate').value,q:$('search').value.trim(),lang:lang()}))if(v!=='')u.searchParams.set(p,v);
+   try{history.replaceState(null,'',u)}catch{}
+ }
+ function message(msg){
+   $('issue').hidden=!msg;$('issue').textContent=msg;
+ }
+ function translate(){
+   document.documentElement.lang=zh?'zh-CN':'en';document.title=tr('Descent sequences','下降序列')+' · DescentAtlas';
+   for(const [el,en] of lex)el.textContent=zh?el.dataset.zh:en;
+   $('lang').textContent=tr('中文','EN');
+   for(const [id,a,b] of [['scope','Filter by world','按天体筛选'],['mission','Mission','任务'],['gate','Time reliability','时标'],['previous','Previous frame','上一帧'],['next','Next frame','下一帧'],['slider','Frame index','帧号'],['stream','Original camera stream','原始相机流'],['search','Find event or frame','检索序列或帧号'],['curve','Frame index and valid-pixel median depth in metres','帧号与有效像素深度中位数，单位米']])$(id).setAttribute('aria-label',tr(a,b));
+   $('search').placeholder=tr('Event, UID or stream','序列、UID 或相机流');
+   for(const id of ['back','home'])$(id).href='./index.html?lang='+lang();
+   $('sources').href='./sources.html?lang='+lang();$('catalogue').href='./catalogue.html?lang='+lang();$('downloads').href='./index.html?lang='+lang()+'#download';
+ }
+ function filter(prefer,idx,keep=false){
+   const m=$('mission').value,g=$('gate').value;
+   const search=$('search').value.trim().toLowerCase();
+   matches=events.filter(e=>{
+     if(group&&group!==cat(e)||m&&e.mission!==m||g&&g!==e.time_gate)return false;
+     if(!search)return true;
+     return [e.name_en,e.name_zh,e.id,e.body,world(e),...e.channels,...e.sensors].some(s=>s.toLowerCase().includes(search))||
+       bank.records[e.id].some(r=>r[key.uid].toLowerCase().includes(search)||r[key.strict_window]?.toLowerCase()===search);
+   });
+   $('browser').hidden=!matches.length;
+   message(!matches.length?tr('No matching events. Clear the filters to see all descents.','没有符合条件的序列。重置后可查看全部下降。'):warning);
+   all('#scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.body===group)));
+   $('count').textContent=fmt(matches.length)+tr(' descents · ',' 条序列 · ')+fmt(matches.reduce((n,e)=>n+e.frames,0))+tr(' images',' 幅');
+   $('matches').replaceChildren();
+   if(!matches.length)return;
+   for(const e of matches){
+     const b=document.createElement('button');b.type='button';b.dataset.event=e.id;
+     const big=document.createElement('strong'),small=document.createElement('small'),qty=document.createElement('em');
+     big.textContent=name(e);qty.textContent=fmt(e.frames)+tr(' fr.',' 帧');
+     small.textContent=world(e)+' · '+e.id+' · '+(e.paired_frames===0?tr('Image only','仅影像'):e.streams+tr(e.streams===1?' stream':' streams',' 路'));
+     b.append(qty,big,small);b.onclick=()=>{open(e.id,0,false);if(innerWidth<736)$('active').scrollIntoView({block:'start'})};
+     $('matches').append(b);
+   }
+   const target=matches.find(e=>e.id===prefer)||matches[0];
+   if(search){
+     const pos=bank.records[target.id].findIndex(r=>r[key.uid].toLowerCase()===search||r[key.strict_window]?.toLowerCase()===search);
+     if(pos>=0){idx=pos;keep=false}
+   }
+   open(target.id,target.id===prefer||search?idx:0,keep);
  }
  function play(){
-  if(!film)return;
-  const src='./assets/clips/'+film.id+(playing?'.gif':'.png');
-  if($('anim').getAttribute('src')!==src)$('anim').src=src;
-  text('play',playing?tr('Show still','查看首帧'):tr('Play GIF','播放动图'));
+   if(!current)return;
+   const src='./assets/clips/'+current.id+(playing?'.gif':'.png');
+   if($('anim').getAttribute('src')!==src)$('anim').src=src;
+   $('play').textContent=playing?tr('Show still','查看静帧'):tr('Play GIF','播放动图');
  }
- function renderCurve(){
-  if(current<0||$('browser').hidden)return;
-  const el=$('curve'),w=el.clientWidth,h=el.clientHeight;
-  if(!w||!h)return;
-  const a=frames[current],n=a.length,upper=a[0][1],lower=a[n-1][1];
-  const L=w<435?63:80,R=w-12,T=13,B=h-31;
-  const x=i=>L+i*(R-L)/(n-1),y=z=>T+(upper-z)*(B-T)/(upper-lower);
-  const p=a.map((r,i)=>x(i).toFixed(2)+','+y(r[1]).toFixed(2));
-  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">';
-  svg+='<defs><linearGradient id="soft" x2="0" y2="1"><stop stop-color="#5ab69a" stop-opacity=".26"/><stop offset="1" stop-color="#5ab69a" stop-opacity=".03"/></linearGradient></defs>';
-  for(let j=0;j<=4;j++){
-   const z=upper-(upper-lower)*j/4,s=y(z);
-   svg+='<path stroke="#dbe2d9" stroke-dasharray="4 4" d="M'+L+' '+s+'H'+R+'"/><text x="'+(L-10)+'" y="'+(s+4)+'" text-anchor="end">'+z.toFixed(upper>=10000?0:upper>=1000?1:2)+'</text>';
-  }
-  const k=w>430?4:2;
-  for(let j=0;j<=k;j++){
-   const i=Math.round((n-1)*j/k);
-   svg+='<text x="'+x(i)+'" y="'+(B+21)+'" text-anchor="'+(j===k?'end':'middle')+'">#'+i+'</text>';
-  }
-  svg+='<path fill="url(#soft)" d="M'+L+' '+B+' L'+p.join(' L')+' V'+B+'Z"/>';
-  svg+='<polyline fill="none" stroke="#11645e" stroke-width="2.6" stroke-linejoin="round" points="'+p.join(' ')+'"/>';
-  if(n<=Math.max(19,w/14))svg+=a.map((r,i)=>'<circle r="2.7" cx="'+x(i)+'" cy="'+y(r[1])+'" fill="#11645e"/>').join('');
-  el.innerHTML=svg+'<line id="cross" stroke="#bb4c29" stroke-dasharray="4 3" y1="'+T+'" y2="'+B+'"/><circle id="mark" r="5.5" fill="#d9542b" stroke="white" stroke-width="2"/></svg>';
-  coords={x,y,L,R,n};
-  mark();
+ function movie(e){
+   const stereo=e.layout==='stereo_left_depth',solo=e.layout==='photo_only';
+   $('anim').width=e.width;$('anim').height=e.height;$('anim').alt=name(e)+' · '+tr('Descent preview','下降动图');
+   $('savegif').href='./'+e.gif;$('savegif').textContent='GIF · '+(e.bytes/1e6).toFixed(1)+' MB ↓';
+   $('gif-count').textContent=(e.shown===e.frames?tr('All ','全部 ')+e.shown:fmt(e.shown)+' / '+fmt(stereo?e.clock_groups:e.frames))+(stereo?tr(' instants',' 个时刻'):tr(' frames',' 帧'));
+   const detail=solo?tr('Full image only. No depth reference is available.','仅全幅影像预览，无深度参考。'):stereo?tr('Synchronized left and right images, then left-view depth.','从左到右为同一时刻的左目、右目影像和左目深度。'):tr('Full image at left, optical-axis depth at right.','左侧为全幅影像，右侧为光轴深度。');
+   const scale=solo?'':tr(' Grey is missing depth. Framewise scale from the 1st to 99th percentiles, in metres.','灰色表示无效，色标按各帧有效值第 1 至 99 百分位显示，单位米。');
+   $('movie-note').textContent=detail+scale+tr(' The GIF is retimed and plays independently of the frame inspector.','动图调整了播放节奏，独立于下方的逐帧检索。');
+   play();
  }
- function mark(){
-  if(!coords||!$('mark')||current<0)return;
-  const x=coords.x(frame), y=coords.y(frames[current][frame][1]);
-  $('mark').setAttribute('cx',x);$('mark').setAttribute('cy',y);
-  for(const attr of ['x1','x2'])$('cross').setAttribute(attr,x);
+ function open(k,idx,keep){
+   picked=k;current=map.get(k);const e=current;
+   if(!keep||!e.channels.includes(stream))stream='';
+   $('matches').querySelectorAll('button').forEach(b=>{
+     const active=b.dataset.event===k;b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-current',String(active));
+     if(active){
+       const p=$('matches'),a=b.getBoundingClientRect(),box=p.getBoundingClientRect();
+       if(a.top<box.top||a.bottom>box.bottom)p.scrollTop+=a.top-box.top-16;
+     }
+   });
+   frames=bank.records[k].map((a,i)=>({frame_idx:i,...get(k,i)}));
+   $('context').textContent=world(e)+' / '+(e.domain==='sim'?tr('Simulation','仿真'):tr('Flight','实拍'))+' / '+k;
+   $('clip-name').textContent=name(e);
+   $('spec').textContent=fmt(e.frames)+tr(' images',' 幅影像')+'  ·  '+fmt(e.paired_frames)+tr(' paired',' 幅配对')+'  ·  '+fmt(e.score_frames)+tr(' default evaluation',' 幅默认可评测');
+   $('stream').replaceChildren(new Option(tr('All camera streams','全部相机流'),''));
+   for(const s of e.channels)$('stream').append(new Option(s,s));
+   $('stream').value=stream;$('stream').hidden=e.streams===1;
+   movie(e);
+   const info=e.time_gate==='order_only'?tr('Follow frame order only. Timing labels cannot determine velocity.','只采用帧序，时标不能用于计算速度。'):tr('Use positive intervals within a camera stream.','只在同一相机流内使用有效的正时间间隔。');
+   const cue=({CE4:tr(' In a shared second, the order across the two modes is unknown.','同一秒内两种模式的实际先后未知。'),CE6:tr(' Both LCAM modes use the same joint_order.','两种 LCAM 模式按 joint_order 合并。'),CE5:tr(' Both modes use the release table order.','两种模式按联合记录表顺序合并。'),M20:tr(' LCAM and RDC have different projection models.','LCAM 和 RDC 的投影模型不同。'),BG1:tr(' All six camera streams share this descent.','六路相机记录同一次下降。')})[e.id]||'';
+   $('gate-note').textContent=info+cue+tr(' The horizontal axis is the event frame number. Optical Z may change with viewing direction.','横轴为本次下降内的帧号。观察方向变化也会改变光轴深度。');
+   fields(e);
+   const j=Number(idx);
+   if(idx!=null&&(!Number.isInteger(j)||j<0||j>=e.frames))message(tr('Frame index out of range. Showing the first frame.','帧号超出范围，已显示首帧。'));
+   applyStream(j>=0&&j<e.frames?j:0);
  }
- function point(i){
-  if(current<0)return;
-  const t=list[current];
-  frame=Math.max(0,Math.min(t[14]-1,i));$('slider').value=frame;
-  const r=frames[current][frame];
-  $('slider').setAttribute('aria-valuetext',frame+' · '+r[0]);
-  $('previous').disabled=frame===0;$('next').disabled=frame===t[14]-1;
-  text('index',String(frame).padStart(6,'0'));text('z',r[1].toFixed(3)+' m');
-  text('coverage',(100*r[2]).toFixed(2)+'%');
-  text('clock',r[3]===''?'#'+r[4]:Number(r[3]).toFixed(3)+' s');
-  text('uid',r[0]+' ↗');
-  $('uid').href='./catalogue.html?uid='+encodeURIComponent(r[0])+'&lang='+lang();
-  text('time',r[5]?(tr('Source label · ','原标签 · ')+r[5]):'');
-  mark();writeUrl();
+ function fields(e){
+   $('fields').replaceChildren();
+   const unique=c=>[...new Set(frames.map(f=>f[c]).filter(Boolean))].join(' · ')||'—';
+   const entries=[
+     [tr('Folder','目录'),'Sequences/'+e.directory+'/'],
+     [tr('Streams','相机流'),e.channels.join(' · ')],
+     [tr('Order','排序依据'),e.order_basis],
+     [tr('Time basis','时标依据'),e.time_basis+' · '+e.time_gate],
+     [tr('Camera','相机模型'),unique('camera_model')],
+     [tr('Reference','深度参考'),unique('ref_id')],
+     [tr('World','坐标系'),unique('world')],
+     [tr('Split','数据划分'),e.split+' / '+e.split_group],
+     [tr('First / last','首帧与末帧'),e.first_uid+' → '+e.last_uid]
+   ];
+   for(const [key,value] of entries){
+     const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=key;b.textContent=value;$('fields').append(a,b);
+   }
+   $('hint').textContent=e.score_frames?tr('Run from this event folder. Name depth predictions by the original six-digit event index, in metres. Keep one sensor for consecutive pose comparisons.','进入对应目录后运行。深度预测以六位序列帧号命名，单位米。相邻位姿只在同一相机流内比较。'):tr('No reference pose or depth. Check the images without producing model scores.','本序列无参考位姿和深度，只做文件核验。');
  }
- $('slider').oninput=e=>point(Number(e.target.value));
- $('previous').onclick=()=>point(frame-1);$('next').onclick=()=>point(frame+1);
- $('curve').onclick=e=>{
-  if(!coords||current<0)return;
-  const dx=e.clientX-$('curve').getBoundingClientRect().left-coords.L;
-  point(Math.round(dx*(coords.n-1)/(coords.R-coords.L)));
- };
- $('csv').onclick=()=>{
-  if(current<0)return;
-  const t=list[current];
-  const esc=v=>'"'+String(v).replaceAll('"','""')+'"';
-  const header='clip_id,frame_idx,uid,source_order,time_gate,frame_label,elapsed_s,dt_s,z_median_m,valid_fraction,valid_px,position_test,position_value_m,ref_id,split,split_group';
-  const decimal=v=>Number.isInteger(v)?v.toFixed(1):String(v);
-  const rows=frames[current].map(([u,z,v,e,o,s,dt,n,k,p],i)=>[t[0],i,u,o,t[6],s,e,dt,decimal(z),decimal(v),n,k,p,t[10],t[9],t[20]].map(esc).join(','));
-  const file=new Blob(['\ufeff',header+'\r\n'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=t[0]+'.csv';document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2500);
- };
+ function applyStream(idx){
+   view=frames.filter(r=>!stream||r.sequence===stream);
+   const count=view.filter(r=>r.score_candidate).length;
+   $('subcount').textContent=fmt(view.length)+tr(' frames · ',' 帧 · ')+fmt(count)+tr(' scored',' 帧默认评分');
+   $('delta').textContent=tr('Z in m','Z · 米');
+   $('slider').max=view.length-1;
+   $('records').textContent=tr('Open frame catalogue ↗','打开逐帧目录 ↗');
+   $('records').href='./catalogue.html?event='+picked+(stream?'&sequence='+encodeURIComponent(stream):'')+'&lang='+lang();
+   const arg=stream?' --stream '+stream:'';
+   $('run').textContent='python evaluate.py --check'+arg+(count?'\npython evaluate.py --pred predictions'+arg+'\npython evaluate.py --poses poses_pred.npz'+arg:'');
+   $('key-lines').replaceChildren();
+   current.channels.forEach((s,j)=>{
+     if(stream&&stream!==s)return;
+     const x=document.createElement('span'),i=document.createElement('i');i.style.background=color[j];x.append(i,document.createTextNode(s));$('key-lines').append(x);
+   });
+   let pos=0;
+   for(let i=0;i<view.length;i++)if(Math.abs(view[i].frame_idx-idx)<Math.abs(view[pos].frame_idx-idx))pos=i;
+   plot();seek(pos);
+ }
+ function plot(){
+   if(!current||!view.length)return;
+   const el=$('curve'),w=el.clientWidth,h=el.clientHeight;
+   if(w<50||!h)return;
+   const d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;
+   const c=cv.getContext('2d');c.scale(d,d);
+   const z=view.map(r=>r.z_median_m).filter(x=>x!=null);
+   const first=view[0].frame_idx,last=view.at(-1).frame_idx;
+   const l=w<410?52:66,r=w-12,top=13,bot=h-26;
+   const x=i=>l+(r-l)*(i-first)/Math.max(1,last-first);
+   const hi=z.length?Math.max(...z):1,lo=z.length?Math.min(...z):0;
+   const useLog=lo>0&&hi>lo*50;
+   const yy=v=>useLog?Math.log(v):v;
+   const y=v=>bot-(bot-top)*(yy(v)-yy(lo))/Math.max(1e-12,yy(hi)-yy(lo));
+   const line=(a,b,cx,cy)=>{c.beginPath();c.moveTo(a,b);c.lineTo(cx,cy);c.stroke()};
+   c.font=(w<390?'10':'11')+'px Consolas,monospace';c.strokeStyle='#dbe5df';c.fillStyle='#566d69';c.textBaseline='middle';c.textAlign='right';
+   if(z.length){
+     for(let j=0;j<4;j++){
+       const v=useLog?Math.exp(yy(lo)+(yy(hi)-yy(lo))*j/3):lo+(hi-lo)*j/3;
+       const p=y(v);
+       c.fillText(dec(v,hi-lo<3?3:v>=1000?0:v>100?1:2),l-8,p,l-8);line(l,p,r,p);
+     }
+     if(useLog){c.textAlign='left';c.fillText(tr('log Z','对数 Z'),l+4,top+11);$('delta').textContent=tr('Log Z · m','对数轴 · 米')}
+     else $('delta').textContent=tr('Z in m','Z · 米');
+   }else{
+     c.textAlign='center';c.fillText(tr('No reference depth in this stream','这一相机流缺少参考深度'),w/2,h/2,w-16);
+     $('delta').textContent='—';
+   }
+   for(let j=0;j<3;j++){
+     const v=Math.round(first+(last-first)*j/2);
+     c.textAlign=j===2?'right':j===0?'left':'center';
+     c.fillText('#'+v,x(v),h-9);
+   }
+   current.channels.forEach((s,j)=>{
+     const part=view.filter(a=>a.sequence===s);
+     if(!part.length)return;
+     c.strokeStyle=c.fillStyle=color[j];c.lineWidth=1.65;
+     let prev=null;
+     for(const a of part){
+       if(a.z_median_m===null){prev=null;continue}
+       const px=x(a.frame_idx),py=y(a.z_median_m);
+       if(prev&&a.source_order===prev.source_order+1&&a.world===prev.world&&a.ref_id===prev.ref_id)line(x(prev.frame_idx),y(prev.z_median_m),px,py);
+       c.beginPath();c.arc(px,py,part.length<50?2.35:part.length<200?1.6:.95,0,Math.PI*2);c.fill();prev=a;
+     }
+   });
+   const backdrop=document.createElement('canvas');backdrop.width=cv.width;backdrop.height=cv.height;backdrop.getContext('2d').drawImage(cv,0,0);
+   chart={x,y,backdrop,w,h,l,r,first,last,c,top,bot};
+   cursor();
+ }
+ function cursor(){
+   if(!chart||!view[selected])return;
+   const {x,y,backdrop,c,w,h,top,bot}=chart,f=view[selected];
+   c.clearRect(0,0,w,h);c.drawImage(backdrop,0,0,w,h);
+   const px=x(f.frame_idx);
+   c.save();c.strokeStyle='#bf481d';c.lineWidth=1.1;c.setLineDash([4,3]);c.beginPath();c.moveTo(px,top-3);c.lineTo(px,bot+3);c.stroke();
+   if(f.z_median_m!=null){
+     c.setLineDash([]);c.fillStyle='#c94e22';c.strokeStyle='#ffffff';c.lineWidth=1.7;c.beginPath();c.arc(px,y(f.z_median_m),4.6,0,Math.PI*2);c.fill();c.stroke();
+   }
+   c.restore();
+ }
+ function seek(i){
+   selected=Math.max(0,Math.min(view.length-1,i));
+   const a=view[selected];if(!a)return;
+   $('slider').value=selected;$('previous').disabled=selected===0;$('next').disabled=selected===view.length-1;
+   $('index').textContent='#'+String(a.frame_idx).padStart(6,'0');
+   $('z').textContent=a.z_median_m==null?'—':dec(a.z_median_m,3)+' m';
+   $('coverage').textContent=a.paired?dec(a.valid_fraction*100,2)+'%':'—';
+   $('clock-title').textContent=a.elapsed_s!=null?tr('Elapsed','相对时间'):tr('Within stream','流内原序号');
+   $('clock').textContent=a.elapsed_s!=null?dec(a.elapsed_s,4)+' s':a.source_order;
+   $('uid').textContent=a.uid+' ↗';$('uid').href='./catalogue.html?uid='+encodeURIComponent(a.uid)+'&lang='+lang();
+   $('time').textContent=a.frame_label;
+   $('sensor-info').textContent=[a.sensor,a.sequence,a.width+' × '+a.height,a.phase,a.score_candidate?tr('Default scoring','默认评测'):a.paired?tr('Reference only','仅配对参考'):tr('No paired reference','缺配对参考')].join('  ·  ');
+   $('impact').textContent=[a.tie==='cross_mode_unknown'?tr('Shared second, mode order unknown.','同秒跨模式先后未知。'):a.tie==='stereo'?tr('Shared stereo instant.','双目同步时刻。'):a.tie==='shared_label'?tr('Several frames share this label.','多帧共用时标。'):'',a.boundary_note?tr('Contact timing uncertain.','触地边界不确定。'):''].filter(Boolean).join(' ');
+   cursor();params();
+ }
+ function reset(){
+   $('search').value='';$('mission').value='';$('gate').value='';warning='';group='';filter('CE6',0);
+ }
+ optionMenus();translate();filter(picked,preferred,true);
+ $('stream').onchange=()=>{const idx=view[selected].frame_idx;stream=$('stream').value;applyStream(idx)};
+ $('slider').oninput=()=>seek(Number($('slider').value));$('previous').onclick=()=>seek(selected-1);$('next').onclick=()=>seek(selected+1);
  $('play').onclick=()=>{playing=!playing;play()};
  motion.addEventListener?.('change',e=>{playing=!e.matches;play()});
+ all('#scope button').forEach(b=>b.onclick=()=>{warning='';group=b.dataset.body;$('mission').value='';$('gate').value='';$('search').value='';filter(group==='Moon'||!group?'CE6':'',0)});
+ $('clear').onclick=reset;
+ for(const id of ['mission','gate','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{warning='';filter('',0)});
  $('lang').onclick=()=>{
-  zh=!zh;try{localStorage.setItem('descentatlas-lang',lang())}catch{}
-  controls();rebuild();
+   zh=!zh;try{localStorage.setItem('descentatlas-lang',lang())}catch{}
+   const a=$('mission').value,b=$('gate').value;translate();optionMenus();$('mission').value=a;$('gate').value=b;filter(picked,view[selected]?.frame_idx||0,true);
  };
- $$('#scope button').forEach(b=>b.onclick=()=>{
-  scope=b.dataset.body;$('mission').value='';$('gate').value='';$('search').value='';$('gif').checked=false;
-  controls();rebuild();
- });
- $('clear').onclick=()=>{
-  scope='';$('mission').value='';$('gate').value='';$('search').value='';$('gif').checked=false;
-  current=list.findIndex(t=>t[0]==='CE6_M1_0401-0415');frame=0;controls();rebuild();
+ $('curve').onclick=e=>{
+   if(!chart)return;
+   const {l,r,first,last}=chart,t=first+(last-first)*(e.clientX-cv.getBoundingClientRect().left-l)/(r-l);
+   let i=0;view.forEach((q,j)=>{if(Math.abs(q.frame_idx-t)<Math.abs(view[i].frame_idx-t))i=j});seek(i);
  };
- for(const el of ['mission','gate','gif'])$(el).onchange=()=>rebuild();
- $('search').oninput=()=>rebuild(true);
- controls();rebuild();first=false;
- if(window.ResizeObserver){
-  new ResizeObserver(renderCurve).observe($('curve'));
-  new ResizeObserver(centerChoice).observe($('matches'));
- }else window.addEventListener('resize',()=>{renderCurve();centerChoice()});
- if((search.has('clip')||search.has('uid'))&&current>=0&&innerWidth<=735&&!location.hash)requestAnimationFrame(()=>$('active').scrollIntoView({behavior:'instant'}));
+ $('csv').onclick=()=>{
+   const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"',head=['event_id','frame_idx',...bank.keys];
+   const rows=view.map(r=>[picked,r.frame_idx,...bank.keys.map(k=>r[k])].map(esc).join(','));
+   const u=URL.createObjectURL(new Blob([[head.join(','),...rows].join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+   const a=document.createElement('a');a.href=u;a.download='DescentAtlas-'+picked+(stream?'-'+stream:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+ };
+ new ResizeObserver(()=>plot()).observe($('curve'));
 })();

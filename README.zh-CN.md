@@ -1,45 +1,45 @@
 # DescentAtlas
 
-**月球下降、火星着陆与小行星采样进近的影像、深度和相机位姿**
+**月球下降、火星着陆与小行星进近的影像、深度和相机位姿**
 
-[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [下降序列](https://houchenfeng.github.io/DescentAtlas/sequences.html?lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [英文说明](README.md)
+[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
 
-![嫦娥六号降落相机 0416 帧的月面局部起伏与任务概览](assets/overview.jpg)
+![嫦娥六号降落相机拍摄的月面](assets/overview.jpg)
 
-从[嫦娥六号接近月背](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=CE6_M1_0401-0415&lang=zh)到[毅力号进入杰泽罗撞击坑](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=M20_RDC_02990-03971&lang=zh)，使用原始观测标识 `uid` 关联每帧的相机、深度、位姿、时标和来源。全库保留原始记录，另建专用于连续下降评测的子集。
+从[嫦娥六号接近月背](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh)到[毅力号降落火星](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=M20&lang=zh)，DescentAtlas 按实际飞行作业组织影像。用 `uid` 回查原始观测、相机、时标、来源和可用的几何参考。
 
-| 来源 | 全部影像 | 独立评测片段 | 片段内影像 |
-| --- | ---: | ---: | ---: |
-| 月球 · 嫦娥三至六号、SLIM、蓝色幽灵一号 | 13,458 | 57 | 3,927 |
-| 火星 · 毅力号、好奇号 | 5,358 | 31 | 3,486 |
-| 小天体 · 隼鸟二号、OSIRIS-REx | 934 | 7 | 181 |
-| 仿真 · 月球、火星、丝川和爱神星 | 4,754 | 52 | 4,754 |
-| **总计** | **24,504** | **147** | **12,348** |
+| 来源 | 下降事件 | 事件内影像 | 深度与位姿配对 | 默认评测 |
+| --- | ---: | ---: | ---: | ---: |
+| 月球 · 嫦娥三至六号、SLIM、蓝色幽灵一号 | 6 | 9,661 | 9,201 | 8,549 |
+| 火星 · 毅力号、好奇号 | 2 | 5,351 | 4,956 | 4,324 |
+| 龙宫与本努 · 隼鸟二号、MASCOT、OSIRIS-REx | 12 | 681 | 643 | 448 |
+| 仿真 · 月球、火星、丝川与爱神星 | 39 | 4,754 | 4,754 | 4,754 |
+| **合计** | **59** | **20,447** | **19,554** | **18,075** |
 
-115 条源相机流包含多种阶段。19,750 帧实拍中，15,693 帧位于进近窗口，14,800 帧具有位姿和至少一个有效深度像素。经过连续性与下降趋势筛选，7,594 帧实拍可用于逐段比较。39 次仿真飞行对应 3,506 个时刻，含 1,248 对同步双目观测。划分数据时保持原分组。
+[完整目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh)共 24,504 张，含[事件内影像](https://houchenfeng.github.io/DescentAtlas/catalogue.html?event=all&lang=zh)及 4,057 张进近区间外的实拍记录。
 
-## 如何看不同天体
+- **20 次实拍进近**共 15,693 张。其中 14,800 张配有深度与位姿，13,321 张进入默认评测。嫦娥三至六号各计一次着陆，悬停和相机模式切换保留在同一次作业中。MASCOT 仅有四张自由落体影像。
+- **39 次仿真飞行**覆盖 13 个地点、52 路相机流和 3,506 个时刻，含 1,248 对同步双目观测。划分数据时请保留原分组。
+- **147 个可选严格窗口**标记了 51 次事件中的 12,348 张影像。每个窗口至少五张，要求有效深度中位数和相机接近指标逐帧下降，深度总降幅至少 5%。窗口数不计入事件总数。
 
-- **月球**。缺少大气散射，光照方向对坑缘和阴影反差影响显著。嫦娥六号近景位姿和局部地形可能共享控制信息。首页从 0416 帧开始，局部起伏默认垂直放大 4 倍。
-- **火星**。大气尘埃会影响远处纹理的对比度。毅力号 RDC 与好奇号 MARDI 使用不同的相机模型和时标。首页可切换到 RDC 03240 帧，局部起伏默认放大 8 倍。下载的米制深度保持原尺度。
-- **小天体**。局部岩块、表面曲率和触地后的回升会影响接近判断。相机到天体中心的距离不能用作单个像素的深度。
+## 浏览影像和深度
 
-[9 条动图](https://houchenfeng.github.io/DescentAtlas/?lang=zh#clips)左侧为全画幅影像，同段采用固定显示范围。右侧为光轴深度，每帧色标采用有效值的第 1 至 99 百分位。播放速度已调整，原编号和取样位置见[动图取帧表](downloads/gif-frames.json)。下载整个网站后，可在支持 JavaScript 和 DecompressionStream 的浏览器中离线打开 index.html。
+首页可旋转查看嫦娥六号 0416 与火星 2020 RDC 03240 的三维地形，两者均固定为 **1:1 等比例**。[59 条动图](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=zh#gifs-zh)每次事件一条，覆盖首尾，共从 1,505 张影像生成 1,271 个画面。单目左图右深度，双目展示左右图和左目深度，MASCOT 仅展示影像。预览会调节亮度和播放节奏，深度色标按逐帧有效值的第 1 至第 99 百分位设置。详见[动图取帧表](downloads/gif-frames.json)。
 
 ## 公开下载
 
 | 文件 | 内容 | MB |
 | --- | --- | ---: |
 | [逐帧目录](downloads/DescentAtlas-v1.0-catalog.zip) | 全部 24,504 帧、41 列、相机流与来源、离线核验和检索 | 3.00 |
-| [下降序列评测工具包](downloads/DescentAtlas-SequenceKit.zip) | 147 段的逐帧表、全部观测的选取与排除记录、文件夹生成与单段和批量评测代码 | 1.95 |
+| [下降序列评测工具包](downloads/DescentAtlas-SequenceKit.zip) | 59 次事件、逐帧顺序、可选窗口、目录生成与评测脚本 | 3.18 |
 | [嫦娥六号实拍](downloads/DescentAtlas-Real-CE6.zip) | LCAM-1 0416，2,352 × 1,728 单色图、参考深度、掩码、标定、位姿与原始产品号 | 13.97 |
 | [月球仿真](downloads/DescentAtlas-Sim-L17b.zip) | 阿波罗 17 号着陆区地形，L17b 左目连续 032–034，测试集 | 11.74 |
 | [火星 2020 实拍](downloads/DescentAtlas-Real-M20.zip) | RDC 03240，RGB、参考深度、掩码、标定、位姿与原始产品号 | 6.29 |
 | [火星仿真](downloads/DescentAtlas-Sim-MPHX.zip) | 凤凰号着陆区地形，MPHX 左目连续 024–026，训练集 | 11.46 |
 
-当前公开目录覆盖全部记录。四组样例共 8 帧，附带对应几何。可单独下载[分段表](downloads/sequences.csv)。生成 147 个实图目录及评测模型需要本地完整科学库。实拍样例只保留完整几何包的部分字段，按样例的摘要校验，再通过 uid 回查原件摘要。
+公开内容包括全量元数据、[事件索引](downloads/sequences.csv)、评测工具及四组共八张带几何的样例。生成完整事件目录需要另备 DescentAtlas 科学库。实拍样例仅保留部分几何字段，请按样例清单校验。
 
-将 ZIP、[SHA256SUMS](downloads/SHA256SUMS) 与 [verify_downloads.py](downloads/verify_downloads.py) 放在同一目录。Python 3.10 以上运行 `python verify_downloads.py` 只校验已有包，加 `--all` 要求六包齐全。各包解压到独立文件夹。目录包运行 `python verify.py --uid CE6/1_0416`，工具包运行 `python verify_kit.py`。在任一样例的 example.py 所在目录运行以下命令。
+将 ZIP、[SHA256SUMS](downloads/SHA256SUMS) 与 [verify_downloads.py](downloads/verify_downloads.py) 放在同一目录。用 Python 3.10 或以上运行 `python verify_downloads.py` 校验已下载的包。分别解压后，在样例的 `example.py` 所在目录运行以下命令。
 
 ~~~sh
 python -m pip install numpy pillow
@@ -47,23 +47,20 @@ python example.py
 python example.py --cloud view.ply
 ~~~
 
-## 每段单独评测
+## 单次事件评测
 
-只连接同一源相机流的原始相邻观测。阶段、参考、相机模式、尺寸或时间条件发生变化时切段。每帧至少一半像素有效，整幅有效光轴深度的中位数和相机接近指标须逐帧下降。片段至少 5 帧，总降幅至少 5%。此规则偏向参考覆盖较好、下降平稳的片段，完整库保留所有未入选帧。工具包内的 tables/validation.csv 逐段列出相机类型、像素位深、有效像素总数与文件校验数量。
-
-进入工具包目录，把示例中的 ../DescentAtlas 换成完整库的路径。默认使用同盘硬链接，请只读加载原件。将单段完整复制到其他设备即可独立使用。
+在解压后的工具包目录中运行以下命令，假定完整科学库位于 `../DescentAtlas`。生成的硬链接请只读使用。预测和结果存放在事件目录之外。
 
 ~~~sh
-python build_folders.py --root ../DescentAtlas --clip CE6_M1_0401-0415
-cd ../DescentAtlas/Sequences/01_Moon/04_CE6/CE6_M1_0401-0415
-python evaluate.py --check
-python evaluate.py --pred ./predictions --out ./result.json
-python evaluate.py --poses ./predicted_poses.npz
+python build_folders.py --root ../DescentAtlas --event CE6
+cd ../DescentAtlas
+python Sequences/01_Moon/04_CE6/evaluate.py --check
+python Sequences/01_Moon/04_CE6/evaluate.py --pred ../pred/CE6 --out ../results/CE6.json
 ~~~
 
-每段从 000000.npy 开始，深度预测为与相机同尺寸的 H × W 米制光轴 Z，也支持带 z_m 字段的 NPZ。位姿预测包含同序 uid 和世界到相机的 T_cw。按参考有效区域计算，段与段之间重置状态。工具包中的 evaluate_sequences.py 支持按任务或片段批量评测，每段输出一行，详见 BATCH.md。
+按事件内原始 `frame_idx` 从零开始用六位数字命名，如 `000000.npy`，也支持含 `z_m` 的 NPZ。深度为米制光轴 Z，形状与各帧参考网格一致。可加 `--poses ../poses/CE6.npz` 提交 `uid` 和世界到相机的 `T_cw`。默认按 `score_candidate` 评测，另可选 `--subset strict_window`。批量评测见工具包内 `BATCH.md`。
 
-实拍的 20 段有仪器时标，75 段只支持按帧序对照，不能据此推断速度。52 段仿真保留相对时间。实拍地形与导航可能共享控制信息，结果只说明与参考几何的一致性。仿真结果相对于渲染几何独立报告。
+十次实拍事件支持仪器时标间隔，另十次只支持帧序。跨帧分析前请核对相机与时标。实拍位姿与地形可能共享控制信息，分数表示与参考几何的一致性。仿真误差请相对渲染场景单独报告。
 
 ## 来源与引用
 

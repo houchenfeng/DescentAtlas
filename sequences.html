@@ -3,13 +3,13 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>Descent sequences · DescentAtlas</title>
- <meta name="description" content="Follow 147 camera sequences from the Moon, Mars, asteroids and simulated descents. Inspect median depth, timestamps and original frame identifiers.">
+ <meta name="description" content="Follow 59 descents and their GIF previews from the Moon, Mars, asteroids and simulated descents. Inspect median depth, timestamps and original frame identifiers.">
  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./sequences.css">
  <script defer src="./assets/films.js"></script><script defer src="./assets/tracks.js"></script><script defer src="./sequences.js"></script>
 </head>
 <body>
-<a class="skip" href="#active" data-zh="跳至当前片段">Jump to selected sequence</a>
+<a class="skip" href="#active" data-zh="跳至当前序列">Jump to selected sequence</a>
 <header class="top"><div class="wrap top-in">
  <a class="brand" href="./index.html" id="home"><img src="./assets/mark.svg" alt="" width="34" height="34">DescentAtlas</a>
  <a id="catalogue" href="./catalogue.html" data-zh="逐帧目录">Catalogue</a>
@@ -18,11 +18,11 @@
 </div></header>
 <main class="wrap">
  <div class="title-line">
-  <div><p class="eyebrow"><span class="tick"></span><span data-zh="95 条实拍 · 52 条仿真">95 flight · 52 simulated</span></p>
+  <div><p class="eyebrow"><span class="tick"></span><span data-zh="20 条实拍 · 39 条仿真 · 59 个 GIF">20 flight · 39 simulated · 59 GIFs</span></p>
   <h1 data-zh="下降序列">Descent sequences</h1></div>
   <div class="actions"><a class="btn rim" href="./downloads/sequences.csv" download data-zh="序列表 CSV ↓">Sequence CSV ↓</a><a class="btn solid" href="./downloads/DescentAtlas-SequenceKit.zip" download data-zh="评测工具包 ↓">Evaluation kit ↓</a></div>
  </div>
- <p class="description" data-zh="每个片段可单独评测。按原始采集顺序逐帧查看深度中位数和有效覆盖率。共 12,348 帧，9 段配有动图。">Each clip can be evaluated separately. Inspect depth and coverage in acquisition order across 12,348 frames. Nine clips include a GIF.</p>
+ <p class="description" data-zh="一次下降对应一条序列和一个 GIF。共 20,447 幅影像。58 条有可评分参考，MASCOT 仅含影像。切换相机流时保留这次下降的全局帧号。">One sequence and one GIF per descent, covering 20,447 images. 58 descents have scorable references. MASCOT has images only. Camera filters preserve the event frame index.</p>
  <noscript>Enable JavaScript to browse frames. The CSV and ZIP downloads work without JavaScript.</noscript>
  <div class="filters">
   <div id="scope" role="group" aria-label="Subset">
@@ -35,7 +35,7 @@
   <div class="tools">
    <select id="mission" aria-label="Mission"></select>
    <select id="gate" aria-label="Time reliability"></select>
-   <label class="check"><input id="gif" type="checkbox"> GIF</label>
+
    <input id="search" type="search" aria-label="Search sequence or frame"><button type="button" id="clear" data-zh="重置">Reset</button>
   </div>
  </div>
@@ -46,46 +46,48 @@
    <div class="matches" id="matches" role="group" aria-label="Choose sequence"></div>
   </section>
   <article id="active" tabindex="-1">
-   <div class="head-line"><div id="context" class="eyebrow"></div><a id="go-gif" href="#movie" hidden data-zh="查看 GIF ↓">View GIF ↓</a></div>
+   <div class="head-line"><div id="context" class="eyebrow"></div><a id="go-gif" href="#plot" data-zh="逐帧查看 ↓">Frame details ↓</a></div>
    <h2 id="clip-name"></h2>
    <p id="spec"></p>
-   <div class="plot">
+   <section id="movie">
+    <div class="film-mat"><img id="anim" alt="Descent sequence"></div>
+    <div class="movie-action"><button type="button" id="play"></button><span id="gif-count"></span><a id="savegif" download>GIF ↓</a></div>
+    <p class="note" id="movie-note"></p>
+   </section>
+   <div class="plot" id="plot">
     <div class="plot-head"><h3 data-zh="有效像素的深度中位数">Median depth on valid pixels</h3><strong id="delta"></strong></div>
+    <div class="stream-bar"><select id="stream" aria-label="Display camera"></select><span id="subcount"></span></div>
     <div id="curve" aria-label="Median Z in metres"></div>
+    <div id="key-lines"></div>
     <div class="control">
      <button type="button" id="previous" aria-label="Previous frame">←</button>
      <input id="slider" type="range" min="0" max="1" value="0" aria-label="Frame in sequence">
      <button type="button" id="next" aria-label="Next frame">→</button>
     </div>
     <div class="numbers">
-     <div><span data-zh="局部帧号">Frame index</span><b id="index"></b></div>
+     <div><span data-zh="序列帧号">Frame index</span><b id="index"></b></div>
      <div><span data-zh="光轴深度 Z">Optical Z</span><b id="z"></b></div>
      <div><span data-zh="有效覆盖率">Coverage</span><b id="coverage"></b></div>
      <div><span id="clock-title"></span><b id="clock"></b></div>
     </div>
-    <div class="frame-line"><a id="uid"></a><span id="time"></span></div>
+    <div class="frame-line"><a id="uid"></a><span id="time"></span></div><div id="sensor-info"></div><div id="impact"></div>
    </div>
    <p class="note" id="gate-note"></p>
-   <div class="exports"><a id="records"></a><button type="button" id="csv" data-zh="导出本段曲线 CSV ↓">Export curve CSV ↓</button></div>
+   <div class="exports"><a id="records"></a><button type="button" id="csv" data-zh="导出所选逐帧表 CSV ↓">Export selected frames ↓</button></div>
    <details id="details"><summary data-zh="目录位置、参考与评测命令">Folder, reference and evaluation</summary>
     <dl id="fields"></dl>
-    <p data-zh="本机完整数据按下面的路径分段。进入对应目录运行，深度预测从 000000.npy 开始，单位米。也可单独提供位姿。">With the full dataset, enter this folder. Prediction maps start at 000000.npy and contain depth in metres. Pose evaluation can run separately.</p>
+    <p id="hint"></p>
     <pre id="run"></pre>
    </details>
-   <section id="movie" hidden>
-    <div class="plot-head"><h3 data-zh="影像与深度动图">Image and depth</h3><a id="savegif" download>GIF ↓</a></div>
-    <img id="anim" loading="lazy" alt="Camera view and optical-axis Z">
-    <div class="movie-action"><button type="button" id="play"></button><span id="gif-count"></span></div>
-    <p class="note" data-zh="动图独立循环，播放速度经过调整。左侧为全画幅，右侧是光轴 Z，灰色无效。每帧色标取有效值的第 1 至 99 百分位。">The animation loops independently at an adjusted speed. Full view at left, optical Z at right. Grey is invalid. The scale uses the valid 1st to 99th percentiles in each frame.</p>
-   </section>
+
   </article>
  </div>
  <section class="how">
-  <h2 data-zh="哪些片段可以一起比较？">Which clips can be compared?</h2>
+  <h2 data-zh="如何读这条序列？">How to read a sequence</h2>
   <div>
-   <section><h3 data-zh="保留原始顺序">Acquisition order</h3><p data-zh="相同相机、阶段、尺寸和参考的相邻帧才可连在一起。每帧至少一半像素有效，深度中位数和接近指标逐帧降低。每段至少 5 帧，总降幅至少 5%。这会偏向下降平稳、参考完整的片段。">We link adjacent observations with matching camera, phase, shape and reference. Each frame has at least 50% coverage. Median Z and an approach proxy must decrease at every step, with at least five frames and a 5% net depth drop. This favours steady approaches with good coverage.</p></section>
-   <section><h3 data-zh="时间和尺度">Time and scale</h3><p data-zh="20 条实拍提供仪器时标，75 条实拍仅支持按帧序评测。52 条仿真有相对时间。原始标签可能重复。深度中位数反映画面中的地形和视角，不能代替离地高度。">20 flight clips have instrument timing, 75 support frame order only and 52 simulated clips have relative time. Original labels can repeat. Median optical depth depends on terrain and viewing angle and cannot establish altitude.</p></section>
-   <section><h3 data-zh="分段单独计分">Separate evaluation</h3><p data-zh="每段重置状态，保留原任务与仿真场景的分组。实拍位姿和地形可能有关联，只评估与参考的一致性。工具包提供表格和评测代码，影像与几何需从本地完整库读取。">Reset model state between clips and preserve split groups. Registered poses and terrain may share control, so flight scores measure reference agreement. The kit provides tables and code. Images and geometry require the full dataset.</p></section>
+   <section><h3 data-zh="每次下降只计一次">One descent per event</h3><p data-zh="嫦娥三至六号每项各一条。毅力号的两路相机与蓝色幽灵一号的六路相机分别记录同一次下降。隼鸟二号的多次进近和 OSIRIS-REx 的彩排、采样则分开保存。">Each Chang’e landing is one descent. The two Perseverance cameras share one event, as do the six Blue Ghost cameras. Separate Hayabusa2 approaches and OSIRIS-REx rehearsals and sampling runs have individual entries.</p></section>
+   <section><h3 data-zh="采集顺序与时间">Order and time</h3><p data-zh="横轴按帧序排列。悬停、转向或可见地形变化都可能让光轴深度短暂增加。并列时标不补插秒数。仿真双目左右影像共享同一时刻。">The horizontal axis follows frame order. Hovering, turning or changing terrain can increase optical depth. No times are interpolated between tied labels. A simulated stereo pair shares one instant.</p></section>
+   <section><h3 data-zh="区分预览与评测">Preview and evaluation</h3><p data-zh="每个 GIF 从记录首帧到末帧，长序列抽帧显示。曲线按原始相机流区分，空缺处没有有效深度。默认只评测候选帧，旧的严格窗口保留为可选筛选条件。实拍深度可能与位姿共享控制信息。">Each GIF spans the first to last observation, with long sequences sampled. Each curve represents one stream. Gaps mark missing depth. The default scoring mask selects eligible frames. Optional strict windows are retained. Flight depth and pose may share control data.</p></section>
   </div>
  </section>
 </main>

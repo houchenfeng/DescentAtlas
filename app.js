@@ -202,7 +202,6 @@ function language(){
  if($('repo')?.hidden===false)$('nav').classList.add('published');
  $('filters').setAttribute('aria-label',tr('Filter by target','按目标天体筛选'));
  $('scene-choice').setAttribute('aria-label',tr('Frame','观测样例'));
- $('amp').setAttribute('aria-label',tr('Vertical exaggeration','垂直放大倍数'));
  $('nav').setAttribute('aria-label',tr('Sections','站点导航'));
  all('.plate').forEach((el,i)=>el.setAttribute('aria-label',i===0?tr('Image pixel probe','影像像素查询'):tr('Depth pixel probe','深度像素查询')));
  $('status').textContent='';

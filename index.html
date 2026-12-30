@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DescentAtlas · Lunar and Martian descent sequences</title>
-<meta name="description" content="Explore lunar and Martian descent with Chang’e, Perseverance and eight other missions. View 3D relief, metric depth and 147 repeatable descent sequences.">
+<meta name="description" content="Explore lunar and Martian descent with Chang’e, Perseverance and eight other missions. View 3D relief, metric depth and 59 descents and 59 GIF previews.">
 <meta name="theme-color" content="#faf9f5">
 <meta property="og:title" content="DescentAtlas">
-<meta property="og:description" content="From lunar farside craters to Jezero. Browse 147 descent clips, 24,504 frame records and joint image, depth and pose examples.">
+<meta property="og:description" content="From lunar farside craters to Jezero. Browse 59 descent sequences, 24,504 frame records and joint image, depth and pose examples.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="./assets/overview.jpg">
 <meta property="og:image:alt" content="DescentAtlas and the lunar farside terrain from Chang’e 6 LCAM-1 frame 0416">
@@ -61,7 +61,7 @@
   <h1 id="hero-title">Descent<span>Atlas</span></h1>
   <p class="intro" data-zh="从嫦娥六号的月背撞击坑到毅力号的杰泽罗着陆场，沿真实下降序列对照影像、米制深度与相机位姿。">Follow Chang’e 6 down to the lunar farside and Perseverance into Jezero crater. Each sequence links camera images to metric depth and pose.</p>
   <div class="actions">
-   <a class="btn solid" data-sequences="" href="./sequences.html"><span data-zh="浏览 147 条序列">Explore 147 sequences</span><svg class="ic"><use href="#arr"/></svg></a>
+   <a class="btn solid" data-sequences="" href="./sequences.html"><span data-zh="浏览 59 条序列">Explore 59 sequences</span><svg class="ic"><use href="#arr"/></svg></a>
    <a class="btn rim" href="#download"><svg class="ic"><use href="#down"/></svg><span data-zh="获取数据">Get data</span></a>
   </div>
  </div>
@@ -82,7 +82,7 @@
    <div id="instructions" hidden><svg class="ic"><use href="#spin"/></svg><span data-zh="拖动旋转">Drag to rotate</span></div>
   </div>
   <figcaption class="leg"><span data-zh="局部起伏">Relief</span><div id="relief-key"><span id="legend-low">−0.78</span><i></i><span id="legend-high">+0.35 m</span></div><span id="rgb-key" hidden data-zh="实拍纹理">Photo texture</span>
-   <label for="amp"><span data-zh="垂直放大">Vertical</span> <select id="amp" aria-label="Vertical exaggeration" disabled><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="12">12×</option></select></label>
+   <span class="axis-scale"><span data-zh="三轴等比例">Equal axes</span> <b>1∶1</b></span>
   </figcaption>
  </figure>
 </section>
@@ -94,14 +94,15 @@
  <div><dt data-zh="影像总数">All images</dt><dd>24,504</dd></div>
 </dl></div>
 <section class="wrap block" id="clips">
- <div class="sec-head"><div><p class="eyebrow"><b>01</b><span data-zh="按帧序播放">Sequence player</span></p><h2 data-zh="从高处接近地表">Approaching the surface</h2></div>
- <a class="link" data-sequences="" href="./sequences.html"><span data-zh="浏览全部 147 条序列">All 147 sequences</span> <svg class="ic"><use href="#arr"/></svg></a></div>
+ <div class="sec-head"><div><p class="eyebrow"><b>01</b><span data-zh="59 个 GIF 预览">59 GIF previews</span></p><h2 data-zh="从高处接近地表">Approaching the surface</h2></div>
+ <a class="link" data-sequences="" href="./sequences.html"><span data-zh="浏览全部 59 条序列">All 59 sequences</span> <svg class="ic"><use href="#arr"/></svg></a></div>
  <div class="film-shell" data-player>
+ <p class="film-intro" data-zh="一次下降对应一条序列和一个 GIF。嫦娥三至六号各一条。相机切换、悬停和短暂的深度回升都保留在原序列内。">Each descent has one sequence and one GIF. Chang’e 3 through 6 have one each. Camera changes, hovering and brief increases in depth remain in order.</p>
  <div class="film-list" id="film-list" role="group" aria-label="Sequence previews"></div>
  <div class="film">
   <figure class="film-stage">
-   <img id="film-img" loading="lazy" width="868" height="406" src="./assets/clips/ce6.png" alt="Chang’e 6 · 0401–0415 · optical-axis depth">
-   <figcaption><button class="play-key" id="play-clip" type="button"></button><span id="sample-count"></span><a id="get-gif" download href="./assets/clips/ce6.gif">GIF ↓</a></figcaption>
+   <img id="film-img" loading="lazy" width="746" height="446" src="./assets/clips/CE6.png" alt="Chang’e 6 · LCAM · 510 frames">
+   <figcaption><button class="play-key" id="play-clip" type="button"></button><span id="sample-count"></span><a id="get-gif" download href="./assets/clips/CE6.gif">GIF ↓</a></figcaption>
   </figure>
   <div class="film-facts">
    <div class="eyebrow" id="clip-world"></div>
@@ -167,9 +168,9 @@
    </div>
   </div>
   <div class="worlds">
-   <section><h3 data-zh="月球 · 57 段实拍">Moon · 57 clips</h3><p data-zh="月面几乎没有大气散射。阴影和坡面朝向会改变坑缘对比度。嫦娥六号近景的位姿与地形共享控制信息。">Lunar shadows are sharp because there is very little atmospheric scattering. Sun angle changes the contrast of crater rims. At the Chang’e 6 site, image registration and terrain share control data.</p><a data-sequences="body=Moon" href="./sequences.html?body=Moon" data-zh="查看 3,927 帧 →">3,927 frames →</a></section>
-   <section><h3 data-zh="火星 · 31 段实拍">Mars · 31 clips</h3><p data-zh="稀薄大气中的尘埃会改变远景对比度。火星 2020 的 RDC 有仪器时标，好奇号 MARDI 只按帧序比较。两者使用不同的相机模型和地形。">Dust in the thin atmosphere can soften distant detail. Mars 2020 RDC has instrument timestamps. Curiosity MARDI uses frame order. Each camera has its own geometry and terrain reference.</p><a data-sequences="body=Mars" href="./sequences.html?body=Mars" data-zh="查看 3,486 帧 →">3,486 frames →</a></section>
-   <section><h3 data-zh="小天体 · 7 段实拍">Asteroids · 7 clips</h3><p data-zh="龙宫和贝努形状不规则。采样接近、触地和回升需要切段，天体中心距离不能直接当作相机离地高度。">The irregular surfaces of Ryugu and Bennu call for a shape model. Sampling approaches end before retreat. Distance to the body centre differs from clearance above a boulder.</p><a data-sequences="body=small" href="./sequences.html?body=small" data-zh="查看 181 帧 →">181 frames →</a></section>
+   <section><h3 data-zh="月球 · 6 次下降">Moon · 6 descents</h3><p data-zh="月面几乎没有大气散射。阴影和坡面朝向会改变坑缘对比度。嫦娥六号近景的位姿与地形共享控制信息。">Lunar shadows are sharp because there is very little atmospheric scattering. Sun angle changes the contrast of crater rims. At the Chang’e 6 site, image registration and terrain share control data.</p><a data-sequences="body=Moon" href="./sequences.html?body=Moon" data-zh="查看 9,661 帧 →">9,661 frames →</a></section>
+   <section><h3 data-zh="火星 · 2 次下降">Mars · 2 descents</h3><p data-zh="稀薄大气中的尘埃会改变远景对比度。火星 2020 的 RDC 有仪器时标，好奇号 MARDI 只按帧序比较。两者使用不同的相机模型和地形。">Dust in the thin atmosphere can soften distant detail. Mars 2020 RDC has instrument timestamps. Curiosity MARDI uses frame order. Each camera has its own geometry and terrain reference.</p><a data-sequences="body=Mars" href="./sequences.html?body=Mars" data-zh="查看 5,351 帧 →">5,351 frames →</a></section>
+   <section><h3 data-zh="小天体 · 12 次进近">Asteroids · 12 approaches</h3><p data-zh="龙宫和贝努形状不规则。彩排和采样分别计为一次进近，回升影像留在原始目录。天体中心距离与相机离地高度不同。">The irregular surfaces of Ryugu and Bennu call for a shape model. Sampling approaches end before retreat. Distance to the body centre differs from clearance above a boulder.</p><a data-sequences="body=small" href="./sequences.html?body=small" data-zh="查看 681 帧 →">681 frames →</a></section>
   </div>
   <p class="muted key-copy" data-zh="“进近”只统计任务划定的下降窗口。“配对”指其中同时具有相机位姿和至少一个有效深度像素的影像。展开任务查看数据来源。">Approach counts the mission’s designated descent window. A paired frame has a pose and at least one valid depth pixel in that window. Select a mission for its sources.</p>
   <div class="ledger">
@@ -203,7 +204,7 @@
    <div class="tile index-img" aria-hidden="true"><svg id="chart" viewBox="0 0 384 168" preserveAspectRatio="xMidYMid slice"></svg></div>
    <div class="dl-meta"><span data-zh="逐帧索引">Frame index</span> / 24,504</div>
    <h3 data-zh="全量元数据目录">Complete metadata catalogue</h3>
-   <p data-zh="按观测编号查找任务、相机流、进近窗口、配对状态和来源。含 41 列逐帧元数据、115 条序列和查询脚本。">Find a frame by ID, mission, stream or pairing status. Includes 41 metadata fields, 115 stream records, source tables and a lookup script.</p>
+   <p data-zh="按观测编号查找任务、相机流、进近窗口、配对状态和来源。含 41 列逐帧元数据、115 路原始相机流和查询脚本。">Find a frame by ID, mission, stream or pairing status. Includes 41 metadata fields, 115 stream records, source tables and a lookup script.</p>
    <a class="dl" href="./downloads/DescentAtlas-v1.0-catalog.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载目录">Get catalogue</span><span class="file">ZIP · 3.00 MB</span></a>
   </article>
   <article>
@@ -222,10 +223,10 @@
   </article>
   <article>
    <div class="tile"><svg id="curve-thumb" viewBox="0 0 384 176" aria-hidden="true"></svg></div>
-   <div class="dl-meta"><span data-zh="分段与评测">Evaluation</span> / 147</div>
+   <div class="dl-meta"><span data-zh="序列与评测">Evaluation</span> / 59</div>
    <h3 data-zh="下降序列评测工具包">Descent sequence kit</h3>
-   <p data-zh="包含 12,348 帧的分段顺序、全库入选与排除表、子目录生成脚本和评测器。生成影像目录和正式评测需要本地完整科学库。">Follow 12,348 frames in acquisition order. Includes the sequence and exclusion tables, folder builder and evaluators. Running them requires the main data files.</p>
-   <a class="dl" href="./downloads/DescentAtlas-SequenceKit.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载评测工具">Get sequence kit</span><span class="file">ZIP · 1.95 MB</span></a>
+   <p data-zh="含 20,447 帧的顺序、每条序列的 GIF 取帧表、目录生成和评测脚本。58 条有可评分参考，MASCOT 仅含影像。生成完整序列需要本地科学库。">Includes 20,447 ordered records, GIF frame mappings and evaluation scripts. 58 descents have scorable references. MASCOT has images only. Building full folders requires the research archive.</p>
+   <a class="dl" href="./downloads/DescentAtlas-SequenceKit.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载评测工具">Get sequence kit</span><span class="file">ZIP · 3.18 MB</span></a>
   </article>
   <article>
    <div class="tile"><img src="./assets/jezero.webp" loading="lazy" alt="Jezero crater, Mars"><img src="./assets/jezero-z.png" loading="lazy" alt="Optical-axis reference depth"></div>
@@ -249,7 +250,7 @@
  <div class="paper-copy">
   <p class="eyebrow"><b>05</b><span data-zh="数据论文 · 工作稿">Data paper · Working draft</span></p>
   <h2>DescentAtlas: Depth and Pose for Lunar Descent, Mars Landings and Asteroid Approaches</h2>
-  <p data-zh="以月球为主，对照火星着陆和小行星采样进近，介绍深度构建、相机模型、连续下降序列和评测边界。">The paper compares lunar descent with Mars landings and asteroid sampling. It traces each depth reference and explains which sequences support timing and geometry tests.</p>
+  <p data-zh="以月球为主，对照火星着陆和小行星采样进近，介绍深度构建、相机模型、按航次组织的序列和评测边界。">The paper compares lunar descent with Mars landings and asteroid sampling. It traces each depth reference and explains which sequences support timing and geometry tests.</p>
   <div class="actions">
    <a class="btn solid" href="./paper/DescentAtlas.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#pdf"/></svg><span data-zh="阅读工作稿">Read draft</span> <svg class="ic tiny"><use href="#out"/></svg></a>
    <a class="btn rim" href="./paper/DescentAtlas-Guide-zh.pdf" target="_blank" rel="noopener"><span data-zh="中文数据指南">Chinese guide</span> <svg class="ic tiny"><use href="#out"/></svg></a>

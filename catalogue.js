@@ -34,7 +34,7 @@
     'outside-missing':['Outside · no geometry','窗口外 · 无几何'],
     geometry:['Any phase · geometry','任意阶段 · 有几何'],
     'no-geometry':['Any phase · no geometry','任意阶段 · 无几何'],
-    candidate:['Evaluation candidate','评价候选']
+    candidate:['Evaluation candidate','评测候选'],strict_window:['Strict window (optional)','严格窗口（可选）']
   };
   const coverageTypes = {'50':['≥ 50%','≥ 50%'],'90':['≥ 90%','≥ 90%'],'100':['100%','100%'],'partial':['> 0% and < 100%','大于 0% 且不足 100%'],'0':['0%','0%']};
   const selectDefs = {
@@ -43,7 +43,7 @@
   };
   const state = {domain:['real','sim'].includes(params.get('domain'))?params.get('domain'):'',
     mission:'',status:'',coverage:'',source:'',sequence:(params.get('sequence')||'').slice(0,160),
-    clip:(params.get('clip')||'').slice(0,160),uid:(params.get('uid')||'').trim().slice(0,160),
+    event:(params.get('event')||'').trim().slice(0,160),clip:(params.get('clip')||'').slice(0,160),uid:(params.get('uid')||'').trim().slice(0,160),
     q:params.get('uid')?'':(params.get('q')||'').slice(0,160),focus:(params.get('focus')||'').slice(0,160),page:parseInt(params.get('page'),10)||1};
   for(const [k,[dict]] of Object.entries(selectDefs)){
     const v=params.get(k);
@@ -101,7 +101,7 @@
     $('loading').textContent=t('Loading the local index…','正在加载本地索引…');
     $('language').textContent=t('中文','EN');
     $('language').setAttribute('aria-label',t('切换至中文','Switch to English'));
-    $('q').placeholder=t('Search UID, stream, camera or product','搜索 UID、相机序列、相机或产品号');
+    $('q').placeholder=t('Search by UID, event, stream or product','搜索 UID、事件、相机流或产品号');
     $('domains').setAttribute('aria-label',t('Data type','影像类型'));
     $('prev').setAttribute('aria-label',t('Previous page','上一页'));
     $('forward').setAttribute('aria-label',t('Next page','下一页'));
@@ -120,13 +120,51 @@
   const bar = f => '<span class="bar-bg"><i style="width:'+(100*f)+'%"></i></span>';
   const map = (m,k) => m[k]?t(...m[k]):k;
   // Keep catalogue row indices intact. They also address the packed 96-byte digest rows.
-  const streams=new Map(), clips=new Map(), uidRows=new Map();
+  const streams=new Map(), events=new Map(), clips=new Map(), uidRows=new Map();
   const gates={
     order_only:['Frame order only','仅按帧序'],
     instrument_time:['Instrument time','仪器时标'],
     sim_time:['Simulation time','仿真时标']
   };
-  let ordered=[], clipsReady=false;
+  const ordered=[], eventOrder=[];
+  let clipsReady=false, eventsReady=false;
+  const frameNumber = n => String(n).padStart(6,'0');
+  const frameAt = (id,k) => events.get(id)?.rows[k];
+  function prepareEvents(){
+    // Event order comes from the event table. Stream order and the original digest table stay unchanged.
+    const data=window.DescentAtlasEvents;
+    if(!Array.isArray(data)||data.length!==59)throw Error('Missing event index');
+    const used=new Set();
+    for(const [id,en,cn,gate,uids]of data){
+      const rows=uids.map(uid=>uidRows.get(uid.toLowerCase()));
+      const first=frames[rows[0]];
+      if(!first||events.has(id)||!['order_only','interval_ok'].includes(gate))throw Error('Invalid event');
+      const item={id,en,cn,gate,rows,mission:first.mission,domain:first.domain,body:first.body,streams:new Map()};
+      for(const i of rows){
+        const r=frames[i];
+        if(!r?.window||r.mission!==item.mission||r.domain!==item.domain||used.has(i))throw Error('Invalid event row');
+        item.streams.set(r.sequence,(item.streams.get(r.sequence)||0)+1);
+        used.add(i);
+      }
+      events.set(id,item);
+    }
+    if(used.size!==20447||frames.some((r,i)=>r.window!==used.has(i)))throw Error('Missing event rows');
+    for(const item of events.values()){
+      eventOrder.push(...item.rows);
+      item.rows.forEach((i,n)=>{
+        const r=frames[i];
+        r.event=item;
+        r.frameIndex=n;
+        r.search+=' '+[item.id,item.en,item.cn].join(' ').toLowerCase();
+      });
+    }
+    eventsReady=true;
+    const input=params.get('frame');
+    if(!state.uid&&!state.focus&&state.event&&input&&/^\d{1,6}$/.test(input)){
+      const i=frameAt(state.event,Number(input));
+      if(i!==undefined)state.focus=frames[i].uid;
+    }
+  }
   function prepareSequences(){
     frames.forEach((r,i)=>{
       const key=r.uid.toLowerCase();
@@ -140,7 +178,8 @@
       stream.rows.forEach((i,pos)=>{frames[i].streamIndex=pos});
       ordered.push(...stream.rows);
     }
-    // A missing or mismatched optional clip asset should leave the 41-column catalogue usable.
+    try{prepareEvents()}catch{events.clear()}
+    // Legacy ?clip= links select a strict window within a single camera stream.
     try{
       const asset=window.DescentAtlasClips;
       if(!Array.isArray(asset)||asset.length!==147)throw Error('Missing clip index');
@@ -165,7 +204,9 @@
   }
   const allowed = item => item&&(!state.domain||item.domain===state.domain)&&(!state.mission||item.mission===state.mission);
   function reconcileTracks(){
-    if(state.sequence&&!allowed(streams.get(state.sequence)))state.sequence='';
+    const event=events.get(state.event);
+    if(state.event&&state.event!=='all'&&!allowed(event))state.event='';
+    if(state.sequence&&(!allowed(streams.get(state.sequence))||(state.event&&event&&!event.streams.has(state.sequence))))state.sequence='';
     const c=clips.get(state.clip);
     if(state.clip&&state.clip!=='all'&&(!allowed(c)||(state.sequence&&c.sequence!==state.sequence)))state.clip='';
   }
@@ -186,29 +227,54 @@
   }
   function trackOptions(){
     if(!ready)return;
-    const list=[...streams.values()].filter(allowed);
-    const set=[...clips.values()].filter(c=>allowed(c)&&(!state.sequence||c.sequence===state.sequence));
-    const seq=$('sequence'),clip=$('clip');
-    seq.replaceChildren(new Option(t('All streams','全部相机序列')+' · '+fmt(list.length),''));
-    grouped(seq,list,state.sequence,s=>s.id+' · '+fmt(s.rows.length));
-    clip.replaceChildren(new Option(t('All observations','不限片段归属'),''),
-      new Option(t('All continuous clips','全部连续片段')+' · '+fmt(set.length),'all'));
-    grouped(clip,set,state.clip,c=>c.id+' · '+fmt(c.length));
-    clip.disabled=$('only-clips').disabled=!clipsReady;
-    $('only-clips').setAttribute('aria-pressed',String(Boolean(state.clip)));
-    const active=clips.get(state.clip);
-    $('clip-link').href=clipUrl(active);
-    $('clip-link').querySelector('span').textContent=active?t('View clip','查看本段'):t('Browse clips','浏览片段');
-    const note=$('track-note');
+    const items=[...events.values()].filter(allowed);
+    const active=events.get(state.event);
+    const counts=new Map();
+    for(const e of (active?[active]:items)){
+      for(const [id,n]of e.streams)counts.set(id,(counts.get(id)||0)+n);
+    }
+    const list=[...streams.values()].filter(s=>allowed(s)&&(!state.event||counts.has(s.id)));
+    const seq=$('sequence'),event=$('event');
+    event.replaceChildren(new Option(t('All observations','全部观测'),''),
+      new Option(t('All descent events','全部下降序列')+' · '+fmt(items.length),'all'));
+    grouped(event,items,state.event,e=>e.id+' · '+fmt(e.rows.length));
+    seq.replaceChildren(new Option(t('All streams','全部相机流')+' · '+fmt(list.length),''));
+    grouped(seq,list,state.sequence,s=>s.id+' · '+fmt(state.event?counts.get(s.id):s.rows.length));
+    event.disabled=$('only-events').disabled=!eventsReady;
+    $('only-events').setAttribute('aria-pressed',String(Boolean(state.event)));
+    $('event-link').href=eventUrl(active);
+    $('event-link').querySelector('span').textContent=active?t('View descent','查看下降'):t('View descents','浏览下降');
+    $('clear-clip').hidden=!state.clip;
+    const note=$('track-note'),legacy=clips.get(state.clip);
     note.hidden=false;
-    if(!clipsReady)note.textContent=t('Clip index unavailable. Restore assets/sequence-members.js to enable clip selection.','片段索引不可用，请补齐 assets/sequence-members.js。');
-    else if(active)note.textContent=active.sequence+'  /  '+fmt(active.length)+t(' frames · ',' 帧 · ')+map(gates,active.gate)+t(' · Increasing acquisition order',' · 按原始采集顺序排列');
-    else if(state.clip==='all')note.textContent=fmt(set.length)+t(' clips before frame filters. Rows within each stream follow acquisition order.',' 个连续片段可供筛选。各相机序列按原始帧序排列。');
-    else if(state.sequence&&streams.has(state.sequence))note.textContent=t('Sorted by numeric frame order in this camera stream.','按该相机序列的原始帧序从小到大排列。');
-    else note.hidden=true;
+    const lines=[];
+    if(!eventsReady)lines.push(t('Event index unavailable. Restore assets/event-members.js to enable event selection.','事件索引不可用，请补齐 assets/event-members.js。'));
+    else if(active){
+      lines.push(t(active.en,active.cn)+' · '+fmt(active.rows.length)+t(' images · ',' 幅 · ')+fmt(active.streams.size)+t(active.streams.size===1?' stream':' streams',' 条相机流'));
+      if(active.id==='H2_MASCOT')lines.push(t('Images only. Pose and depth are unavailable.','仅有影像，缺少位姿和深度。'));
+      else if(active.id==='CE4')lines.push(t('The order across modes at equal time labels is unknown.','同一时标内跨模式的先后未知。'));
+      else if(active.id==='CE6')lines.push(t('Modes 1 and 2 follow joint_order. Frame numbers do not encode intervals.','模式一与模式二按 joint_order 合并。帧序不能用于推算时间间隔。'));
+      else if(active.gate==='order_only')lines.push(t('Use frame order only. Capture intervals are uncertain.','仅按帧序读取，采集间隔不确定。'));
+      else if(active.domain==='sim')lines.push(t('Use the simulated timestamps. Cameras can share an instant.','按仿真时标读取，不同相机可能在同一时刻成像。'));
+      else lines.push(t('Check the timing and camera boundaries before using an interval.','计算时间差前先核对时标与相机切换。'));
+    }else if(state.event==='all')lines.push(t('One sequence per approach or simulated flight. Frame indices start at zero within each event.','一次进近或仿真飞行对应一条下降序列。每个事件的帧号从 0 起算。'));
+    else if(state.event)lines.push(t('Unknown event. Choose a descent from the list.','事件编号未知，请从列表中选择。'));
+    else if(state.sequence&&streams.has(state.sequence))lines.push(t('Sorted by numeric order in this camera stream.','按原相机流内的数字帧序排列。'));
+    if(state.clip){
+      if(!clipsReady)lines.push(t('Optional window index unavailable.','可选窗口索引不可用。'));
+      else if(state.clip==='all')lines.push(t('Optional filter · 147 strict windows','可选筛选 · 147 个严格窗口'));
+      else if(legacy)lines.push(t('Optional strict window · ','可选严格窗口 · ')+legacy.id+' · '+map(gates,legacy.gate));
+      else lines.push(t('Unknown strict window.','严格窗口编号未知。'));
+    }
+    note.textContent=lines.join('  /  ');
+    note.hidden=!lines.length;
   }
-  function clipUrl(clip){
-    return './sequences.html?'+(clip?'clip='+encodeURIComponent(clip.id)+'&':'')+'lang='+(zh?'zh':'en');
+  function eventUrl(e,idx){
+    const args=new URLSearchParams();
+    if(e)args.set('event',e.id);
+    if(e&&Number.isInteger(idx))args.set('frame',idx);
+    args.set('lang',zh?'zh':'en');
+    return './sequences.html?'+args;
   }
   function browseUrl(key,id,r,offset){
     return './catalogue.html?'+key+'='+encodeURIComponent(id)+'&lang='+(zh?'zh':'en')+
@@ -221,15 +287,16 @@
     if(/^SIM\/SIM_MPHX_PORT_02[456]$/.test(uid))return 'DescentAtlas-Sim-MPHX';
     return '';
   }
-  function clipDetail(r){
-    const c=r.clip;
-    if(!c)return '';
-    const pos=Number(r.order)-c.first;
-    return '<div class="clip-detail"><a class="clip-id" href="'+escape(clipUrl(c))+'">'+mono(c.id)+codeIcon('out')+'</a>'+
-      '<div><span>'+t('Frame ','第 ')+fmt(pos+1)+' / '+fmt(c.length)+t(' · ',' 帧 · ')+map(gates,c.gate)+'</span>'+
-      '<a class="link clip-frames" href="'+escape(browseUrl('clip',c.id,r,pos))+'">'+t('Show clip frames','本段全部帧')+'</a></div></div>';
+  function eventDetail(r){
+    const e=r.event;
+    if(!e)return '';
+    return '<div class="event-detail"><div><a class="event-id" title="'+t('Locate frame in descent','在下降序列中定位本帧')+'" href="'+escape(eventUrl(e,r.frameIndex))+'"><span>'+t('Descent','下降序列')+'</span>'+mono(e.id)+codeIcon('out')+'</a>'+
+      '<a class="link event-gif" href="./assets/clips/'+encodeURIComponent(e.id)+'.gif" target="_blank" rel="noopener">'+t('Preview GIF','预览 GIF')+codeIcon('out')+'</a></div>'+
+      '<div><span>'+t('Frame index ','事件内帧号 ')+mono(frameNumber(r.frameIndex))+' · '+fmt(e.rows.length)+t(' images',' 幅')+'</span>'+
+      '<a class="link event-frames" href="'+escape(browseUrl('event',e.id,r,r.frameIndex))+'">'+t('All event frames','本次下降全部帧')+'</a></div></div>';
   }
   function match(r,words){
+    if(state.event&&(!r.event||(state.event!=='all'&&state.event!==r.event.id)))return false;
     if(state.sequence&&state.sequence!==r.sequence)return false;
     if(state.clip&&(!r.clip||(state.clip!=='all'&&state.clip!==r.clip.id)))return false;
     if(state.domain&&state.domain!==r.domain)return false;
@@ -239,6 +306,7 @@
     if(s==='geometry'){ if(!r.geometry)return false; }
     else if(s==='no-geometry'){ if(r.geometry)return false; }
     else if(s==='candidate'){ if(!r.candidate)return false; }
+    else if(s==='strict_window'){ if(!r.clip)return false; }
     else if(s&&s!==r.status)return false;
     const c=state.coverage;
     if(c==='partial'){if(!r.fraction||r.fraction===1)return false;}
@@ -263,15 +331,16 @@
     const r=frames[selected],sim=r.domain==='sim',geo=r.geometry;
     const yes=t('Yes','有'),no=t('No','无');
     const values=[
-      [t('Stream','相机序列'),'<a class="stream-id" href="'+escape(browseUrl('sequence',r.sequence,r,r.streamIndex))+'">'+mono(r.sequence)+'</a>'],
+      [t('Original stream','原始相机流'),'<a class="stream-id" href="'+escape(browseUrl('sequence',r.sequence,r,r.streamIndex))+'">'+mono(r.sequence)+'</a>'],
       [t('Sensor','相机'),mono(r.sensor)+' · '+r.width+' × '+r.height],
-      [t('Frame order','序列序号'),mono(r.order)],
+      [t('Stream order','原流帧序'),mono(r.order)],
       [t('Window','进近窗口'),r.window?t('In window','窗口内'):t('Outside','窗口外')],
       [t('Pose / depth','位姿 / 深度'),(r.pose_valid==='1'?yes:no)+' / '+(r.has_depth==='1'?yes:no)],
       [t('Depth source','深度来源'),escape(map(depthTypes,r.depth_family))],
       [t('Quality screen','质量筛选'),r.candidate?t('Candidate','评价候选'):t('Excluded','非候选')],
       [t('Split','划分'),mono(r.split)]
     ];
+    if(r.clip)values.push([t('Strict window','严格窗口'),'<a class="stream-id" href="'+escape(browseUrl('clip',r.clip.id,r,Number(r.order)-r.clip.first))+'">'+mono(r.clip.id)+'</a>']);
     const [url,credit]=sim?terrain[r.site]:sources[r.source_credit];
     const product=sim?r.site:r.product_id||r.source_file;
     const source=sim?t('Terrain source','地形来源'):t('Image source','影像来源');
@@ -282,7 +351,7 @@
     const sample=sampleFor(r.uid);
     root.innerHTML='<div class="picked-line"><span>'+t('FRAME DETAILS','观测详情')+'</span><a class="permalink" href="./catalogue.html'+escape(query(true))+'">'+t('Frame link','单帧链接')+codeIcon('out')+'</a><button type="button" id="close-detail" aria-label="'+t('Close details','收起详情')+'">'+codeIcon('close')+'</button></div>'+
       '<h2 id="selected-id">'+escape(r.uid)+'</h2><p class="lead-info">'+escape(map(missions,r.mission))+' · '+escape(zh?bodies[r.body]:r.body)+' · '+escape(statusLabel(r))+'</p>'+
-      clipDetail(r)+
+      eventDetail(r)+
       '<div class="cover-block"><div class="cover-title"><span>'+t('Valid depth','有效深度覆盖')+'</span><strong>'+escape(percent(r.fraction))+'</strong></div>'+bar(r.fraction)+
       '<p>'+fmt(+r.valid_px)+' / '+fmt(r.width*r.height)+' '+t('pixels','像素')+'</p></div>'+
       '<dl class="properties">'+values.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
@@ -324,7 +393,7 @@
       btn.setAttribute('aria-controls','record');
       const c=r.geometry?'ok':r.window?'warning':'';
       const windowName=r.domain==='sim'?t('Simulation','仿真'):r.window?t('In window','窗口内'):t('Outside','窗口外');
-      const detailLine=state.clip==='all'&&r.clip ? escape(r.clip.id) : r.clip&&state.clip ? t('Frame ','第 ')+fmt(Number(r.order)-r.clip.first+1)+' / '+fmt(r.clip.length)+t('',' 帧') : escape(r.sequence);
+      const detailLine=r.event ? escape((state.event&&state.event!=='all'?'#'+frameNumber(r.frameIndex):r.event.id)+' · '+r.sequence) : escape(r.sequence);
       btn.innerHTML='<span>'+mono(r.uid)+'<small>'+detailLine+'</small></span><span><b>'+escape(r.sensor)+'</b><small>'+r.width+' × '+r.height+'</small></span>'+
         '<span class="state '+c+'"><b>'+escape(statusLabel(r))+'</b><small>'+windowName+'</small></span>'+
         '<span class="percent">'+escape(percent(r.fraction))+bar(r.fraction)+'</span>'+codeIcon('next');
@@ -372,7 +441,8 @@
     if(reset){state.page=1;state.focus='';}
     const words=state.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     matched=[];
-    const pool=state.uid?[uidRows.get(state.uid.toLowerCase())]:ordered;
+    const pool=state.uid?[uidRows.get(state.uid.toLowerCase())]:state.event==='all'?eventOrder:
+      state.event?(events.get(state.event)?.rows||[]):state.sequence?(streams.get(state.sequence)?.rows||[]):ordered;
     for(const i of pool)if(i!==undefined&&match(frames[i],words))matched.push(i);
     if(state.focus){
       const pos=matched.indexOf(uidRows.get(state.focus.toLowerCase()));
@@ -387,7 +457,7 @@
     $('results').scrollIntoView({block:'start',behavior:'instant'});
   }
   function clear(){
-    state.domain='';state.q='';state.uid='';state.clip='';state.sequence='';$('q').value='';
+    state.domain='';state.q='';state.uid='';state.clip='';state.event='';state.sequence='';$('q').value='';
     for(const field of Object.keys(selectDefs))state[field]='';
     moreFilters(false);options();filter();$('q').focus();
   }
@@ -450,15 +520,22 @@
     $('q').value=state.uid||state.q;
     $('q').oninput=()=>{state.uid='';state.q=$('q').value;filter()};
     $('search-form').onsubmit=e=>{e.preventDefault();if(!state.uid)state.q=$('q').value;filter()};
-    for(const b of all('[data-domain]'))b.onclick=()=>{state.domain=b.dataset.domain;reconcile();reconcileTracks();options();filter()};
+    for(const b of all('[data-domain]'))b.onclick=()=>{leaveExactFrame();state.domain=b.dataset.domain;reconcile();reconcileTracks();options();filter()};
     for(const key of Object.keys(selectDefs))$(key).onchange=()=>{
       state[key]=$(key).value;
-      if(key==='mission'){reconcileTracks();trackOptions()}
+      if(key==='mission'){leaveExactFrame();reconcileTracks();trackOptions()}
       filter();
     };
-    $('sequence').onchange=()=>{leaveExactFrame();state.sequence=$('sequence').value;reconcileTracks();trackOptions();filter()};
-    $('clip').onchange=()=>{leaveExactFrame();state.clip=$('clip').value;trackOptions();filter()};
-    $('only-clips').onclick=()=>{leaveExactFrame();state.clip=state.clip?'':'all';trackOptions();filter()};
+    $('sequence').onchange=()=>{
+      leaveExactFrame();state.sequence=$('sequence').value;state.clip='';reconcileTracks();trackOptions();filter();
+    };
+    $('event').onchange=()=>{
+      leaveExactFrame();state.event=$('event').value;state.sequence='';state.clip='';trackOptions();filter();
+    };
+    $('only-events').onclick=()=>{
+      leaveExactFrame();state.event=state.event?'':'all';state.clip='';trackOptions();filter();
+    };
+    $('clear-clip').onclick=()=>{state.clip='';trackOptions();filter()};
     $('clear').onclick=clear;$('reset').onclick=clear;
     $('prev').onclick=()=>navigate(state.page-1);
     $('forward').onclick=()=>navigate(state.page+1);

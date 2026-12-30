@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frame catalogue · DescentAtlas</title>
-<meta name="description" content="Find a frame by UID, explore 147 continuous descent clips in acquisition order, inspect pose and depth coverage and export DescentAtlas metadata.">
+<meta name="description" content="Find a frame by UID, follow 59 descents across all camera streams, inspect pose and depth coverage and export DescentAtlas metadata.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./catalogue.css">
 <script defer src="./assets/catalogue-data.js"></script>
-<script defer src="./assets/sequence-members.js"></script>
+<script defer src="./assets/event-members.js"></script>
 <script defer src="./catalogue.js"></script>
 </head>
 <body class="cat">
@@ -34,7 +34,7 @@
  <section class="cat-intro">
   <div><p class="eyebrow mission-id"><span class="tick"></span><span data-zh="逐帧元数据">Observation metadata</span><b>V1.0</b></p>
    <h1 data-zh="逐帧目录">Frame catalogue</h1>
-   <p data-zh="检索 24,504 幅观测，或按原始采集顺序查看 147 个连续下降片段。可下载完整元数据目录和月球、火星的实拍与仿真样例。">Search 24,504 observations or follow 147 continuous descents in acquisition order. Download the metadata catalogue or explore flight and simulated samples from the Moon and Mars.</p>
+   <p data-zh="在 24,504 幅观测中检索。59 条下降序列包含 20,447 幅，其中实拍 20 次、仿真 39 次。同一次下降的各路相机和模式可合并查看，也可按原流筛选。">Search 24,504 observations. The 59 descent events include 20,447 images from 20 real approaches and 39 simulated flights. Browse a whole event or isolate a camera stream.</p>
   </div>
   <a class="btn solid" href="./downloads/DescentAtlas-v1.0-catalog.zip" download><svg class="ic" aria-hidden="true"><use href="#download-icon"/></svg><span data-zh="下载完整目录">Full catalogue</span><small>ZIP · 3 MB</small></a>
  </section>
@@ -44,9 +44,9 @@
   <form id="search-form" role="search">
    <div class="search-line">
     <div class="cat-query">
-     <label class="visually-hidden" for="q" data-zh="查找编号、序列、相机或产品">Search by UID, stream, camera or product</label>
+     <label class="visually-hidden" for="q" data-zh="查找编号、事件、相机流或产品">Search by UID, event, stream or product</label>
      <svg class="ic" aria-hidden="true"><use href="#magnify"/></svg>
-     <input id="q" type="search" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="160" placeholder="Search by UID, stream, camera or product">
+     <input id="q" type="search" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="160" placeholder="Search by UID, event, stream or product">
     </div>
     <div id="domains" class="segment" role="group" aria-label="Data type">
      <button type="button" data-domain="" aria-pressed="true" data-zh="全部">All</button>
@@ -57,20 +57,21 @@
    </div>
    <div class="filter-line" id="advanced">
     <label><span data-zh="任务">Mission</span><select id="mission"></select></label>
-    <label><span data-zh="配对状态">Pairing</span><select id="status"></select></label>
+    <label><span data-zh="几何与评测">Geometry & evaluation</span><select id="status"></select></label>
     <label><span data-zh="深度覆盖率">Depth coverage</span><select id="coverage"></select></label>
     <label><span data-zh="影像来源">Image source</span><select id="source"></select></label>
    </div>
    <div class="filter-line track-line">
-    <label><span data-zh="原始相机序列">Camera stream</span><select id="sequence"></select></label>
-    <label><span data-zh="连续下降片段">Continuous descent</span><select id="clip"></select></label>
-    <div class="clip-tools">
+    <label><span data-zh="下降序列（一次进近或飞行）">Descent event</span><select id="event" aria-describedby="track-note"></select></label>
+    <label><span data-zh="原始相机流">Original camera stream</span><select id="sequence"></select></label>
+    <div class="event-tools">
      <button type="button" id="reset" data-zh="重置筛选">Reset filters</button>
-     <button type="button" id="only-clips" aria-pressed="false" data-zh="仅看片段内帧">Clips only</button>
-     <a id="clip-link" class="link" href="./sequences.html"><span data-zh="浏览片段">Browse clips</span><svg class="ic" aria-hidden="true"><use href="#out"/></svg></a>
+     <button type="button" id="only-events" aria-pressed="false" data-zh="仅看下降帧">Descents only</button>
+     <a id="event-link" class="link" href="./sequences.html"><span data-zh="浏览下降">View descents</span><svg class="ic" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
    </div>
-   <p id="track-note" class="track-note" hidden></p>
+   <p id="track-note" class="track-note" aria-live="polite" hidden></p>
+   <button type="button" class="link" id="clear-clip" data-zh="清除严格窗口筛选" hidden>Clear strict window filter</button>
   </form>
   <div class="cat-report" id="results" tabindex="-1">
    <div role="status" aria-live="polite"><strong id="count"></strong> <span id="count-noun" data-zh="条记录">records</span><span id="subtotal"></span></div>
@@ -94,7 +95,8 @@
    <div id="dock"><aside id="record" aria-labelledby="selected-id" hidden></aside></div>
   </div>
   <div class="notes">
-   <p><strong data-zh="连续下降片段">Continuous descents</strong> <span data-zh="147 段共 12,348 帧。每段来自同一相机，至少 5 帧，主深度覆盖率均不低于 50%，光轴深度中位数及位置指标逐帧下降。仅有帧序的片段不可用于推断速度。">The 147 clips contain 12,348 frames. Each has at least five successive frames from one camera, at least 50% depth coverage and decreasing median depth and position measure. Order-only clips cannot establish speed.</span></p>
+   <p><strong data-zh="事件与相机流">Events and streams</strong> <span data-zh="一次进近对应一条序列。实拍共 15,693 幅，仿真共 4,754 幅。事件内帧号从 0 起算，可跨模式和相机。并列时标和按帧序展示的 GIF 都不能提供可靠的帧间时长。">Each approach forms one event. There are 15,693 flight and 4,754 simulated images. Zero-based event indices can cross cameras and modes. Neither tied times nor GIF playback establishes a capture interval.</span></p>
+   <p><strong data-zh="评测范围">Evaluation scope</strong> <span data-zh="实拍配对 14,800 幅，默认评测候选 13,321 幅。58 条下降序列有可评分参考。MASCOT 的 4 幅实拍只有图像。147 个严格窗口是同一相机流的可选局部筛选，共 12,348 幅。">Of 14,800 paired flight images, 13,321 pass the default screen. 58 events have scorable references. MASCOT has four images only. The 147 optional strict windows select 12,348 images within individual streams.</span></p>
    <p><strong data-zh="窗口与几何">Window and geometry</strong> <span data-zh="“配对”指进近窗口内同时有位姿和至少一个有效深度像素。窗口外即便有几何，也单独计数。仿真深度由已知场景渲染。">A paired frame is inside the approach window and has a pose and at least one valid depth pixel. Geometry outside the window is counted separately. Rendered views use known scenes.</span></p>
    <p><strong data-zh="深度覆盖率">Depth coverage</strong> <span data-zh="覆盖率按主深度有效像素占整幅像素的比例计算。实拍位姿与参考地形可能共享控制点，覆盖率仅表示可用范围。">Coverage is the fraction of all pixels with valid primary depth. Flight poses and terrain can share control observations. Coverage measures availability.</span></p>
   </div>

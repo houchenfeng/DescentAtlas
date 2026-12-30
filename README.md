@@ -2,44 +2,44 @@
 
 **Depth and Pose for Lunar Descent, Mars Landings and Asteroid Approaches**
 
-[Project page](https://houchenfeng.github.io/DescentAtlas/) · [147 sequences](https://houchenfeng.github.io/DescentAtlas/sequences.html) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
+[Project page](https://houchenfeng.github.io/DescentAtlas/) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
 
-![View of the Chang’e 6 lunar landing site. The homepage provides an interactive reconstruction.](assets/overview.jpg)
+![Lunar surface from the Chang’e 6 landing camera](assets/overview.jpg)
 
-Follow [Chang’e 6 approaching the lunar farside](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=CE6_M1_0401-0415) and [Perseverance approaching Jezero crater](https://houchenfeng.github.io/DescentAtlas/sequences.html?clip=M20_RDC_02990-03971). DescentAtlas links each observation to its camera model, geometry, time information and source. The catalogue retains each original identifier and source stream.
+Follow [Chang’e 6 on the lunar farside](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) or [Perseverance over Jezero crater](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=M20&lang=en). DescentAtlas groups images by flight operation. Use `uid` to trace an observation to its camera, timing, source and available reference geometry.
 
-| Subset | All images | Ordered clips | Images in clips |
-| --- | ---: | ---: | ---: |
-| Moon · Chang’e 3–6, SLIM and Blue Ghost 1 | 13,458 | 57 | 3,927 |
-| Mars · Mars 2020 and Curiosity | 5,358 | 31 | 3,486 |
-| Ryugu and Bennu · Hayabusa2 and OSIRIS-REx | 934 | 7 | 181 |
-| Simulation · Moon, Mars, Itokawa and Eros | 4,754 | 52 | 4,754 |
-| **Total** | **24,504** | **147** | **12,348** |
+| Source | Events | Event images | Depth and pose pairs | Default evaluation |
+| --- | ---: | ---: | ---: | ---: |
+| Moon · Chang’e 3–6, SLIM and Blue Ghost 1 | 6 | 9,661 | 9,201 | 8,549 |
+| Mars · Perseverance and Curiosity | 2 | 5,351 | 4,956 | 4,324 |
+| Ryugu and Bennu · Hayabusa2, MASCOT and OSIRIS-REx | 12 | 681 | 643 | 448 |
+| Simulation · Moon, Mars, Itokawa and Eros | 39 | 4,754 | 4,754 | 4,754 |
+| **Total** | **59** | **20,447** | **19,554** | **18,075** |
 
-The 115 source streams include different phases of flight. In the designated approach windows, 14,800 of 15,693 flight frames have a pose and at least one valid primary depth pixel. The stricter sequence rules retain 7,594 of these paired images. The 39 simulated flights span 3,506 instants, including 1,248 stereo pairs. Preserve split groups across related views.
+The [full catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) contains 24,504 images, including the [event images](https://houchenfeng.github.io/DescentAtlas/catalogue.html?event=all&lang=en) and 4,057 flight observations outside the approach intervals.
 
-## Compare landing environments
+- **20 observed approaches** contain 15,693 images. Of these, 14,800 have depth and pose, and 13,321 enter the default evaluation. Each of Chang’e 3–6 contributes one landing, including hovers and camera mode changes. MASCOT supplies four free-fall images only.
+- **39 simulated flights** span 13 sites, 52 camera streams and 3,506 instants, including 1,248 synchronized stereo pairs. Keep related views in the same split.
+- **147 optional strict windows** mark 12,348 images within 51 events. Each window has at least five observations. Median valid depth and a camera approach proxy decline at every step, with a total depth drop of at least 5%. Windows do not add to the event count.
 
-- **Moon**. Sharp shadows and changing illumination affect crater contrast. In the Chang’e 6 close-up, the pose and local terrain can share control information. The homepage opens on LCAM-1 frame 0416, with 4× vertical exaggeration for plane-relative relief.
-- **Mars**. Atmospheric dust affects distant contrast. Mars 2020 RDC and Curiosity MARDI have different projection models and time labels. The second homepage view shows RDC 03240 with 8× vertical exaggeration. The downloaded maps retain the metric scale.
-- **Asteroids**. Terrain curvature, local boulders and the transition from approach to retreat complicate comparisons. Body-centric distance and pixel depth have different geometric meanings.
+## Explore imagery and depth
 
-Open [nine full-view GIFs](https://houchenfeng.github.io/DescentAtlas/?lang=en#clips). The image at left has a fixed display range within the clip. The depth scale at right uses each frame’s valid 1st to 99th percentiles. GIF timing is adjusted, with sampling from the original order. Consult the [exact frame mapping](downloads/gif-frames.json). The homepage supports 3D rotation, photo texture and per-pixel depth inspection. For offline use, extract the whole site and open index.html in a modern browser with JavaScript and DecompressionStream.
+Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RDC frame 03240 on the homepage. Both keep a **1:1 horizontal-to-vertical scale**. The [59 GIFs](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=en#gifs-en) include each event’s first and last observations, with 1,271 display frames drawn from 1,505 images. Single-view previews show the image and available depth side by side. Stereo previews show both views and left-camera depth. MASCOT shows images only. Brightness and playback timing are adjusted for display. Depth colours span each frame’s 1st–99th percentiles of valid depth. See the [frame mapping](downloads/gif-frames.json).
 
 ## Public downloads
 
 | File | Contents | MB |
 | --- | --- | ---: |
 | [Catalogue](downloads/DescentAtlas-v1.0-catalog.zip) | 24,504 rows, 41 fields, stream and source tables, lookup and validation code | 3.00 |
-| [Sequence kit](downloads/DescentAtlas-SequenceKit.zip) | Frame order, boundaries, excluded transitions, folder builder and evaluators | 1.95 |
+| [Sequence kit](downloads/DescentAtlas-SequenceKit.zip) | 59 events, frame order, optional windows, folder builder and evaluators | 3.18 |
 | [Chang’e 6](downloads/DescentAtlas-Real-CE6.zip) | LCAM-1 0416, 2,352 × 1,728 monochrome, reference depth, mask, calibration, pose and source ID | 13.97 |
 | [Lunar simulation](downloads/DescentAtlas-Sim-L17b.zip) | Apollo 17 terrain, L17b port views 032–034, test split | 11.74 |
 | [Mars 2020](downloads/DescentAtlas-Real-M20.zip) | RDC 03240, RGB, reference depth, mask, calibration, pose and source ID | 6.29 |
 | [Mars simulation](downloads/DescentAtlas-Sim-MPHX.zip) | Phoenix terrain, MPHX port views 024–026, training split | 11.46 |
 
-This repository hosts the full metadata, evaluation code and eight example images with geometry. Full-resolution images and geometry for all 147 clips require the separate research library. The [sequence list](downloads/sequences.csv) and online curves work without it. Each flight sample carries a subset of the original geometry fields. Use the sample checksum to check its NPZ and its uid to find the original digest in the catalogue.
+The public files include all metadata, the [event index](downloads/sequences.csv), evaluators and four samples with eight images and geometry. Building complete event folders requires the separate DescentAtlas research archive. Flight samples retain selected geometry fields. Verify each against its own manifest.
 
-Keep [SHA256SUMS](downloads/SHA256SUMS) and [verify_downloads.py](downloads/verify_downloads.py) beside the ZIPs. Run `python verify_downloads.py` with Python 3.10+ to check available files. Add `--all` to require all six. Extract each ZIP into a separate folder. In the respective folders use `python verify.py --uid CE6/1_0416` for the catalogue and `python verify_kit.py` for the kit. In a sample folder containing example.py run
+Keep [SHA256SUMS](downloads/SHA256SUMS) and [verify_downloads.py](downloads/verify_downloads.py) beside the ZIPs. Run `python verify_downloads.py` with Python 3.10+ to check the downloaded files. Extract each ZIP separately. In any sample folder containing `example.py`, run the following commands.
 
 ~~~sh
 python -m pip install numpy pillow
@@ -47,23 +47,20 @@ python example.py
 python example.py --cloud view.ply
 ~~~
 
-## Evaluate a sequence
+## Evaluate an event
 
-Frames are consecutive in the source camera stream. We break on changes of phase, reference, projection or timing conditions. Coverage must reach 50% in every frame. Both median optical depth and a camera approach proxy must decline at each step. Retain runs of at least five frames and a total median depth drop of at least 5%. This selection favours steady approaches with good geometric coverage. The complete selection table records all exclusions. The kit also includes tables/validation.csv with per-clip camera types, bit depths and verified file counts.
-
-Run the folder builder inside the extracted kit, with the path to the full research library. Within a sequence, each zero-based image ID has a matching geometry file. Copy the whole subfolder for standalone use. Keep linked images and geometry read-only.
+Run these commands from the extracted kit with the complete research archive at `../DescentAtlas`. Treat the linked assets as read-only. Keep predictions and outputs outside the event folder.
 
 ~~~sh
-python build_folders.py --root ../DescentAtlas --clip CE6_M1_0401-0415
-cd ../DescentAtlas/Sequences/01_Moon/04_CE6/CE6_M1_0401-0415
-python evaluate.py --check
-python evaluate.py --pred ./predictions --out ./result.json
-python evaluate.py --poses ./predicted_poses.npz
+python build_folders.py --root ../DescentAtlas --event CE6
+cd ../DescentAtlas
+python Sequences/01_Moon/04_CE6/evaluate.py --check
+python Sequences/01_Moon/04_CE6/evaluate.py --pred ../pred/CE6 --out ../results/CE6.json
 ~~~
 
-Use one H × W map of optical-axis Z in metres per frame, named 000000.npy onwards, or NPZ with z_m. Supply poses as matching uid and world-to-camera T_cw. Evaluate only valid reference pixels and reset model state between clips. The optional batch script evaluate_sequences.py writes one row per clip. The kit includes BATCH.md with examples.
+Keep each zero-based event `frame_idx` as a six-digit filename such as `000000.npy`. NPZ files with `z_m` also work. Predict optical-axis Z in metres on each frame’s reference grid. Add `--poses ../poses/CE6.npz` to supply `uid` and world-to-camera `T_cw`. The default is `score_candidate`. Use `--subset strict_window` for the optional windows. See `BATCH.md` in the kit for batch evaluation.
 
-Twenty flight clips use instrument time. Seventy-five support acquisition order only. The 52 simulated clips carry relative time. Flight scores measure agreement with reference geometry and can reflect shared pose and terrain constraints. Report simulation errors separately. No flight image has certified independent, dense, simultaneous depth ground truth.
+Ten observed events support instrument time intervals. The other ten support frame order only. Check the camera and time basis before measuring motion. Flight poses and terrain may share control information, so scores measure reference agreement. Report simulation errors against the rendered geometry separately.
 
 ## Credits
 
