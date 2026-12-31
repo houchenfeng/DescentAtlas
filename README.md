@@ -34,7 +34,9 @@ Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RD
 
 **[Download and user guide](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en)** · [Complete inventory](downloads/DescentAtlas-archives.csv) · [Bilingual quick reference](paper/DescentAtlas-Quickstart.pdf) · [Offline guide](downloads/Guide.en.md) · [Python reader](downloads/inspect_descent.py)
 
-Public access to the Beihang Drive archive is pending. The small website downloads are available now.
+[Beihang Drive · browse and download by folder](https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479) · Permanent, no login or access code. View and download only.
+
+Open **DescentAtlas数据集**. Choose a [mission](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#by-mission) or [descent](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#plan), tick the listed ZIPs on Beihang Drive and select **Download** (下载). Keep filenames and folders intact. Download shared volumes once.
 
 The complete archive contains **130 ZIPs, 184.82 GB**. There are 119 main volumes, 10 Pilot ZIPs, one guide ZIP and 27 small files. Allow about 370 GB to keep both archives and extracted data. Start with [two SLIM volumes, 1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=slim#plan), [the Chang’e 6 descent, 13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&event=CE6#plan) or [all nine multi-sensor flights, 4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=pilot#plan). [All 68 descents](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=events#plan) require 112 ZIPs. The complete release adds 17 other volumes and the guide ZIP. Keep original filenames and restore v1.0 and Pilot separately.
 

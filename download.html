@@ -5,9 +5,9 @@
 <meta name="description" content="Select lunar, Martian and asteroid descent sequences. Find the ZIP volumes, read camera and LiDAR data and evaluate a flight.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./access.css?v=20261231f">
-<script defer src="./assets/download-data.js?v=20261231f"></script>
-<script defer src="./download.js?v=20261231f"></script>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./access.css?v=20261231g">
+<script defer src="./assets/download-data.js?v=20261231g"></script>
+<script defer src="./download.js?v=20261231g"></script>
 </head>
 <body class="da-page" id="top">
 <a class="skip" href="#plan"><span data-zh="跳至选卷">Skip to selection</span></a>
@@ -20,14 +20,14 @@
 <section class="da-head" id="archive">
 <div><p class="da-over"><span class="da-dot"></span><span data-zh="数据发布">Data release</span> <b>v1.0 ＋ Pilot</b></p>
 <h1><span data-zh="下载 DescentAtlas">Download DescentAtlas</span></h1>
-<p class="da-lead"><span data-zh="先试读一次月球下降，按航次选卷，或保留全部任务资料。选定后即可获得文件名、存储需求与还原命令。">Start with a lunar landing, select a flight or keep every mission file. The planner lists the ZIPs and commands for your selection.</span></p>
+<p class="da-lead"><span data-zh="先选任务或下降序列，再打开北航云盘的「DescentAtlas数据集」。进入对应目录，按清单勾选 ZIP，点击上方「下载」。公共卷只需下载一次。">Pick a mission or a descent, then open DescentAtlas数据集 on Beihang Drive. Select the listed ZIPs and click Download (下载). Shared volumes only need to be downloaded once.</span></p>
 <div class="da-actions"><a class="da-primary" href="#plan"><span data-zh="选择要下载的数据">Choose my files</span> <i>↓</i></a><a class="da-line" href="./paper/DescentAtlas-Quickstart.pdf" target="_blank" rel="noopener"><span data-zh="速查表 · PDF">Quick reference · PDF</span> <i>↗</i></a><a class="da-line" id="manual" download href="./downloads/Guide.en.md"><span data-zh="详细指南 · MD">Guide · MD</span> <i>↓</i></a></div>
 </div>
 <aside class="da-archive">
 <p class="da-archive-head"><span data-zh="完整数据集">Complete archive</span><span><span data-zh="北航网盘">Beihang Drive</span></span></p>
 <div class="da-amount">184.82 <small>GB</small></div>
 <p><span data-zh="主库 119 卷 · 多传感器仿真 10 卷 · 指南 1 卷">119 main ZIPs · 10 Pilot ZIPs · 1 guide ZIP</span></p>
-<p class="da-state"><span data-zh="整库外链待开放 · 下方样例可直接下载">Public link pending · samples available below</span></p>
+<a data-cloud class="da-cloud" href="https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479" target="_blank" rel="noopener noreferrer"><span data-zh="打开北航云盘，按需下载">Browse files on Beihang Drive</span> <span aria-hidden="true">↗</span></a><p class="da-expiry"><span data-zh="永久有效 · 免登录、免提取码 · 仅浏览和下载">Permanent · No login or code · View and download only</span></p>
 <div class="da-aux"><a href="./downloads/DescentAtlas-archives.csv" download><span data-zh="全部 157 个文件 · CSV">All 157 files · CSV</span> ↓</a><a href="?p=full#plan" data-pick="full"><span data-zh="整库方案">Full plan</span> →</a></div>
 </aside>
 </section>
@@ -86,9 +86,9 @@
 <div id="folders"></div>
 <div class="da-actions"><button class="da-primary" id="export-files"><span data-zh="保存文件清单">Save file list</span> ↓</button><a class="da-minor" href="#restore"><span data-zh="查看命令">Show commands</span> ↓</a></div>
 <details id="files-detail"><summary id="files-label"></summary><div id="filenames"></div></details>
+<p class="da-hint"><span data-zh="保存的清单含永久链接和还原命令。请在云盘打开「DescentAtlas数据集」，进入上方各目录，勾选对应分卷后点击「下载」。">The list includes the permanent link and restore commands. In DescentAtlas数据集, check the indicated ZIPs in each folder and click Download (下载).</span></p>
+<a data-cloud class="da-primary da-enter" href="https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479" target="_blank" rel="noopener noreferrer"><span data-zh="打开北航云盘，按需下载">Browse files on Beihang Drive</span> <span aria-hidden="true">↗</span></a>
 </div>
-<p class="da-hint"><span data-zh="选择序列只会生成清单。请按清单从北航网盘分批保存原名 ZIP。">Selection only prepares a list. Save the ZIPs from Beihang Drive using their original names.</span></p>
-
 </aside></div>
 </section>
 <section id="restore" class="da-section">

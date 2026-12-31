@@ -137,6 +137,19 @@ function titleOf(d){
  if(d.chosen.length===1)return d.chosen[0].id;
  return d.chosen.length+t(' selected descents',' 条已选下降序列');
 }
+function volumeLabels(group){
+ const names=group.map(v=>v[1]);
+ if(names.every(s=>/^DescentAtlas-v1\.0-[A-Z0-9]+-\d{3}\.zip$/.test(s))){
+  const ranges=[];
+  for(const name of names){
+   const id=name.slice(-7,-4),last=ranges[ranges.length-1];
+   if(last&&Number(last[1])+1===Number(id))last[1]=id;
+   else ranges.push([id,id]);
+  }
+  return t('ZIP numbers ','卷号 ')+ranges.map(([a,b])=>a===b?a:a+'–'+b).join(', ');
+ }
+ return names.map(s=>s.replace(/^DescentAtlas-(?:Pilot-)?/,'')).join(' · ');
+}
 function render(s){
  const n=s.chosen.length,box=$('numbers'),cmds=$('commands');
  box.replaceChildren();$('take').hidden=!n;$('command-box').hidden=!n;
@@ -154,7 +167,7 @@ function render(s){
   for(const d of s.chosen){
    const chip=make('button','',d.id+' ×');chip.type='button';
    chip.setAttribute('aria-label',t('Remove ','移除 ')+d.id);
-   chip.onclick=()=>{pick.delete(d.id);mode='';update()};picked.append(chip);
+   chip.onclick=()=>{pick.delete(d.id);mode='';mission='';update()};picked.append(chip);
   }
   box.append(picked);
  }
@@ -170,7 +183,9 @@ function render(s){
  box.append(make('p','da-scope',txt));
  for(const [folder,group]of s.folders){
   const line=make('div','da-folder'),name=make('code','',folder),qty=make('span','',group.length+' × ZIP');
-  line.append(name,qty);$('folders').append(line);
+  const label=make('div','da-location');
+  label.append(name,make('small','',volumeLabels(group)));
+  line.append(label,qty);$('folders').append(line);
  }
  $('files-label').textContent=t('View ZIP names and required files','展开 ZIP 名称与所需文件');
  const files=$('filenames');
@@ -191,7 +206,7 @@ function update(){
  render(prepare());saveURL();
 }
 $('find').oninput=filter;$('body').onchange=filter;$('kind').onchange=filter;
-$('pick-matches').onclick=()=>{for(const {row,d}of choices)if(!row.hidden)pick.add(d.id);mode='';update()};
+$('pick-matches').onclick=()=>{for(const {row,d}of choices)if(!row.hidden)pick.add(d.id);mode='';mission='';update()};
 $('clear-plan').onclick=()=>{mode='';mission='';extra=false;pick.clear();update()};
 $('context').onchange=()=>{mode='';mission='';extra=$('context').checked;update()};
 for(const b of qs('[data-pick]')) b.onclick=e=>{e.preventDefault();choose(b.dataset.pick,b.tagName==='A')};
@@ -206,11 +221,12 @@ $('export-files').onclick=()=>{
  const address=document.querySelector('[data-cloud]')?.href;
  const lines=['DescentAtlas • '+titleOf(s),address||'https://houchenfeng.github.io/DescentAtlas/download.html?lang='+lang()+'#archive',
  t('Starter kit','接收工具包')+'  https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-StartHere.zip',
+ t('Open DescentAtlas数据集. Tick the ZIPs listed for each folder and select Download (下载).','进入「DescentAtlas数据集」，在各目录中勾选列出的 ZIP，点击「下载」。'),
  s.chosen.map(d=>d.id).join(', '),'',s.files.length+' ZIP · '+s.bytes+' bytes',
  ...s.files.map(v=>path(v)+'\t'+v[2]),'',t('Required files included in the starter kit','所需小文件，已随接收工具包提供'),...s.notes.map(path),'',
  t('Run from the parent of 00_StartHere','在包含 00_StartHere 的数据根目录运行'),'python -m pip install numpy pillow',...s.cmds,'',t('Open','打开'),...s.dest,''];
  const url=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
- const a=make('a');a.href=url;a.download='DescentAtlas-'+(mode||s.chosen[0].id+(s.chosen.length>1?'-plus':''))+'-files.txt';
+ const a=make('a');a.href=url;a.download='DescentAtlas-'+(mission?'mission-'+mission:mode||s.chosen[0].id+(s.chosen.length>1?'-plus':''))+'-files.txt';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 };
 changeSelect('kind',types,t('All types','全部类型'));

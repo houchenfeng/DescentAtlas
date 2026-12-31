@@ -34,7 +34,9 @@
 
 **[下载与使用指南](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh)** · [全部文件清单](downloads/DescentAtlas-archives.csv) · [双语速查表](paper/DescentAtlas-Quickstart.pdf) · [离线说明](downloads/Guide.zh-CN.md) · [Python 读取脚本](downloads/inspect_descent.py)
 
-北航网盘整库外链待开放，网站小包已可直接下载。
+[北航云盘 · 打开公开目录按需下载](https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479) · 永久有效，免登录、免提取码，仅浏览和下载。
+
+进入 **DescentAtlas数据集**，按[任务目录](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#by-mission)或[下降序列](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#plan)选择所需分卷。在北航云盘勾选 ZIP，点击上方的「下载」。保留原文件名和子目录。公共卷只需下载一次。
 
 完整库共 **130 个 ZIP，184.82 GB**。含主库 119 卷、Pilot 10 卷和 1 个指南 ZIP，另有 27 个小文件。保留压缩包与解压结果约需 370 GB。先选 [SLIM 实拍两卷，1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=slim#plan)、[嫦娥六号下降，13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&event=CE6#plan) 或 [9 条多传感器仿真，4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=pilot#plan)。[选取所有 68 条下降](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=events#plan)共 112 卷，另有 17 卷上下文或配套资料和 1 个指南卷属于完整库。请保留所有文件的原名，主库与 Pilot 分开还原。
 

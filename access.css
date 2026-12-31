@@ -89,6 +89,9 @@
 #folders,#filenames{overflow:auto;max-height:204px;scrollbar-color:#adc8bd transparent}
 .da-folder,.da-file{justify-content:space-between;font-size:13px;gap:12px}
 .da-folder{padding:8px 0;border-top:1px solid #c9d7cb}
+.da-location{min-width:0}
+.da-location small{display:block;margin-top:3px;color:#315c56;font-size:12px;font-weight:650;overflow-wrap:anywhere;line-height:1.5;font-variant-numeric:tabular-nums}
+.da-summary .da-enter{width:100%;justify-content:space-between;margin-top:12px}
 .da-folder code,.da-file code,.da-smallfile,.da-after code{overflow-wrap:anywhere}
 .da-folder span,.da-file small{white-space:nowrap;font-size:12px;color:var(--muted)}
 .da-summary .da-actions{margin-block:17px 10px}

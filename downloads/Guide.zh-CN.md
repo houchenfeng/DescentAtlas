@@ -2,7 +2,7 @@
 
 [按序列选卷](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#plan) · [立即试读多传感器样例](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-Pilot-Sample.zip) · [下载接收工具](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-StartHere.zip) · [全部 157 个文件](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-archives.csv) · [English](https://houchenfeng.github.io/DescentAtlas/downloads/Guide.en.md)
 
-**[北航网盘整库入口与当前开放状态](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#archive)**
+**[北航云盘 · 按需下载](https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479)** · 永久有效，免登录、免提取码，仅浏览和下载。
 
 ## 选择下载范围
 
@@ -34,7 +34,9 @@ python inspect_descent.py CE6_replay --frame 1
 
 下载接收工具 ZIP 并解压到一个新的数据根目录。工具包复现网盘中的 `00_StartHere`、任务说明和 Pilot 的清单，同时附上本指南和读取脚本。已经拿到整库的读者可以直接使用网盘里的接收脚本。接收脚本与 `manifest.json` 放在指南 ZIP 旁边。若需要单帧示例，可单独保存 [inspect_descent.py](https://houchenfeng.github.io/DescentAtlas/downloads/inspect_descent.py) 到数据根目录。
 
-进入北航网盘分享目录，按[选卷页](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#plan)列出的目录逐批保存原名 ZIP。若浏览器额外打包了一层，先取出里面的独立 ZIP。不要拼接卷，也不要让浏览器把同名文件改成带 `(1)` 的名称。下面只是目录示意。
+在官网按[任务](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#by-mission)或[下降序列](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh#plan)选卷，点击「保存文件清单」。打开清单中的北航云盘链接，点击文件夹名 `DescentAtlas数据集` 进入目录。按清单逐个打开子目录，勾选需要的 ZIP，点击上方的「下载」。例如嫦娥六号下降需要 `00_COMMON` 的 001–002 和 `04_Moon_CE6` 的 001–007，合计 9 卷。公共卷只取一次。
+
+若浏览器额外打包了一层，先取出里面的独立 ZIP。不要拼接卷，也不要让浏览器把同名文件改成带 `(1)` 的名称。下面只是目录示意。
 
 ~~~text
 00_StartHere/

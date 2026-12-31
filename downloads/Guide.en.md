@@ -2,7 +2,7 @@
 
 [Select descents](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#plan) · [Two-instant sensor sample](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-Pilot-Sample.zip) · [Starter kit](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-StartHere.zip) · [All 157 files](https://houchenfeng.github.io/DescentAtlas/downloads/DescentAtlas-archives.csv) · [中文](https://houchenfeng.github.io/DescentAtlas/downloads/Guide.zh-CN.md)
 
-**[Beihang Drive archive and access status](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#archive)**
+**[Beihang Drive · complete archive](https://bhpan.buaa.edu.cn/link/AAEF7D7CC3FD3E47609810A041CF8A5479)** · Permanent, no login or access code. View and download only.
 
 ## Choose the right download
 
@@ -34,7 +34,9 @@ Look for a 448 × 448 equidistant fisheye image, 360 row poses, 38,784 events an
 
 Extract the starter kit into a new data directory. It includes the original `00_StartHere` folder, mission notes, Pilot manifests, a reader and this guide. If you downloaded all 14 top-level directories, use the receivers next to the guide ZIP. Save [inspect_descent.py](https://houchenfeng.github.io/DescentAtlas/downloads/inspect_descent.py) in the data directory if you want the reader.
 
-In the Beihang Drive share, save the original ZIPs by folder according to the [selection page](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#plan). If the browser wraps multiple files in an outer archive, first extract that wrapper. Leave the original volumes intact, with their exact names. Each ZIP can be opened independently. An example layout follows.
+Select a [mission](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#by-mission) or [descent](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en#plan) and click **Save file list**. Open the Beihang Drive link in the list, click the **DescentAtlas数据集** folder name and open each listed subfolder. Tick the required ZIPs and select **Download** (下载) above the list. For example, the Chang’e 6 descent uses volumes 001–002 in `00_COMMON` and 001–007 in `04_Moon_CE6`. Download shared volumes once.
+
+If the browser wraps multiple files in an outer archive, first extract that wrapper. Leave the original volumes intact, with their exact names. Each ZIP can be opened independently. An example layout follows.
 
 ~~~text
 00_StartHere/
