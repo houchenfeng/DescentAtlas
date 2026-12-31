@@ -38,6 +38,30 @@
 
 完整库共 **130 个 ZIP，184.82 GB**。含主库 119 卷、Pilot 10 卷和 1 个指南 ZIP，另有 27 个小文件。保留压缩包与解压结果约需 370 GB。先选 [SLIM 实拍两卷，1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=slim#plan)、[嫦娥六号下降，13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&event=CE6#plan) 或 [9 条多传感器仿真，4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=pilot#plan)。[选取所有 68 条下降](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=events#plan)共 112 卷，另有 17 卷上下文或配套资料和 1 个指南卷属于完整库。请保留所有文件的原名，主库与 Pilot 分开还原。
 
+<details>
+<summary>按网盘目录选择完整任务，含公共卷</summary>
+
+| 任务 | 网盘目录 | 下降序列 | 含公共卷 | 下载量 |
+|---|---|---:|---:|---:|
+| [嫦娥三号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=CE3#plan) | `01_Moon_CE3` | 1 | 13 | 19.54 GB |
+| [嫦娥四号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=CE4#plan) | `02_Moon_CE4` | 1 | 14 | 20.35 GB |
+| [嫦娥五号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=CE5#plan) | `03_Moon_CE5` | 1 | 10 | 14.33 GB |
+| [嫦娥六号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=CE6#plan) | `04_Moon_CE6` | 1 | 15 | 21.37 GB |
+| [SLIM](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=SLIM#plan) | `05_Moon_SLIM` | 1 | 3 | 2.67 GB |
+| [蓝色幽灵一号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=BG1#plan) | `06_Moon_BG1` | 1 | 6 | 8.49 GB |
+| [火星 2020 · 毅力号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=M20#plan) | `07_Mars_M20` | 1 | 42 | 65.67 GB |
+| [火星科学实验室 · 好奇号](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=MSL#plan) | `08_Mars_MSL` | 1 | 8 | 10.89 GB |
+| [隼鸟二号与 MASCOT](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=H2#plan) | `09_Asteroid_H2` | 9 | 6 | 7.75 GB |
+| [OSIRIS-REx](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=OREX#plan) | `10_Asteroid_OREX` | 3 | 5 | 6.37 GB |
+| [主库 39 条仿真](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=SIM#plan) | `11_Simulation` | 39 | 17 | 24.50 GB |
+| [月球 · 3 条](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=pilot-CE6#plan) | `12_Simulation_Pilot/01_Moon_CE6` | 3 | 4 | 1.49 GB |
+| [火星 · 3 条](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=pilot-M20#plan) | `12_Simulation_Pilot/02_Mars_M20` | 3 | 4 | 1.55 GB |
+| [贝努 · 3 条](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&mission=pilot-OREX#plan) | `12_Simulation_Pilot/03_Bennu_OREX` | 3 | 4 | 1.31 GB |
+
+跨任务合并时，主库和 Pilot 各自的公共卷只下载一次。
+
+</details>
+
 ## 官网直接下载
 
 | 文件 | 内容 | MB |

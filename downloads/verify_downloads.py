@@ -53,7 +53,7 @@ def main():
     parser.add_argument("directory", nargs="?", type=Path,
                         default=Path(__file__).resolve().parent,
                         help="Directory containing SHA256SUMS and ZIP files")
-    parser.add_argument("--all", action="store_true", help="Require all six ZIP files")
+    parser.add_argument("--all", action="store_true", help="Require all website ZIP files in ARCHIVES")
     args = parser.parse_args()
     try:
         sums = read_checksums(args.directory / "SHA256SUMS")

@@ -38,6 +38,30 @@ Public access to the Beihang Drive archive is pending. The small website downloa
 
 The complete archive contains **130 ZIPs, 184.82 GB**. There are 119 main volumes, 10 Pilot ZIPs, one guide ZIP and 27 small files. Allow about 370 GB to keep both archives and extracted data. Start with [two SLIM volumes, 1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=slim#plan), [the Chang’e 6 descent, 13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&event=CE6#plan) or [all nine multi-sensor flights, 4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=pilot#plan). [All 68 descents](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=events#plan) require 112 ZIPs. The complete release adds 17 other volumes and the guide ZIP. Keep original filenames and restore v1.0 and Pilot separately.
 
+<details>
+<summary>Choose a complete mission with shared volumes</summary>
+
+| Mission | Folder | Descents | ZIPs incl. shared | Download |
+|---|---|---:|---:|---:|
+| [Chang’e 3](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=CE3#plan) | `01_Moon_CE3` | 1 | 13 | 19.54 GB |
+| [Chang’e 4](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=CE4#plan) | `02_Moon_CE4` | 1 | 14 | 20.35 GB |
+| [Chang’e 5](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=CE5#plan) | `03_Moon_CE5` | 1 | 10 | 14.33 GB |
+| [Chang’e 6](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=CE6#plan) | `04_Moon_CE6` | 1 | 15 | 21.37 GB |
+| [SLIM](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=SLIM#plan) | `05_Moon_SLIM` | 1 | 3 | 2.67 GB |
+| [Blue Ghost 1](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=BG1#plan) | `06_Moon_BG1` | 1 | 6 | 8.49 GB |
+| [Mars 2020 · Perseverance](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=M20#plan) | `07_Mars_M20` | 1 | 42 | 65.67 GB |
+| [MSL · Curiosity](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=MSL#plan) | `08_Mars_MSL` | 1 | 8 | 10.89 GB |
+| [Hayabusa2 and MASCOT](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=H2#plan) | `09_Asteroid_H2` | 9 | 6 | 7.75 GB |
+| [OSIRIS-REx](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=OREX#plan) | `10_Asteroid_OREX` | 3 | 5 | 6.37 GB |
+| [39 main simulations](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=SIM#plan) | `11_Simulation` | 39 | 17 | 24.50 GB |
+| [Moon · 3 flights](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=pilot-CE6#plan) | `12_Simulation_Pilot/01_Moon_CE6` | 3 | 4 | 1.49 GB |
+| [Mars · 3 flights](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=pilot-M20#plan) | `12_Simulation_Pilot/02_Mars_M20` | 3 | 4 | 1.55 GB |
+| [Bennu · 3 flights](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&mission=pilot-OREX#plan) | `12_Simulation_Pilot/03_Bennu_OREX` | 3 | 4 | 1.31 GB |
+
+When combining missions, download the shared volumes once per collection.
+
+</details>
+
 ## Direct website downloads
 
 | File | Contents | MB |

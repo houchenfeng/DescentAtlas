@@ -5,9 +5,9 @@
 <meta name="description" content="Select lunar, Martian and asteroid descent sequences. Find the ZIP volumes, read camera and LiDAR data and evaluate a flight.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./access.css?v=20261231e">
-<script defer src="./assets/download-data.js?v=20261231e"></script>
-<script defer src="./download.js?v=20261231e"></script>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./access.css?v=20261231f">
+<script defer src="./assets/download-data.js?v=20261231f"></script>
+<script defer src="./download.js?v=20261231f"></script>
 </head>
 <body class="da-page" id="top">
 <a class="skip" href="#plan"><span data-zh="跳至选卷">Skip to selection</span></a>
@@ -40,6 +40,27 @@
 </div>
 <section id="plan" class="da-section">
 <div class="da-title"><div><p class="da-over"><span data-zh="文件选择">File selection</span></p><h2><span data-zh="选择下降序列">Which descents do you need?</span></h2></div><a class="da-line" href="./downloads/DescentAtlas-sequences.csv" download><span data-zh="序列与分卷对照表 · CSV">Sequence to ZIP map · CSV</span> ↓</a></div>
+<details id="by-mission" class="da-dirlist">
+<summary><span data-zh="按网盘目录查看整项任务">Find all volumes for a mission</span> <small><span data-zh="主库 11 组 + 多传感器仿真 3 组">11 main folders + 3 Pilot sites</span></small></summary>
+<p><span data-zh="点击任务名称可选中这组完整数据。合计已包含主库两卷 00_COMMON 或 Pilot 的一卷 00_Toolkit。合并下载时公共卷只需取一次。">Choose a row to open its full selection. Totals include both 00_COMMON volumes for v1.0 or the shared 00_Toolkit ZIP for Pilot. When combining missions, shared files count once.</span></p>
+<div class="da-table"><table><thead><tr><th><span data-zh="任务与目录">Mission and folder</span></th><th><span data-zh="下降序列">Descents</span></th><th><span data-zh="目录内 ZIP">Folder ZIPs</span></th><th><span data-zh="含公共卷">With shared files</span></th></tr></thead><tbody>
+<tr><td><a data-nav data-whole="CE3" href="./download.html?mission=CE3#plan"><span data-zh="嫦娥三号">Chang’e 3</span> ↗</a><code>01_Moon_CE3</code></td><td>1</td><td>11</td><td>19.54 GB<small>13 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="CE4" href="./download.html?mission=CE4#plan"><span data-zh="嫦娥四号">Chang’e 4</span> ↗</a><code>02_Moon_CE4</code></td><td>1</td><td>12</td><td>20.35 GB<small>14 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="CE5" href="./download.html?mission=CE5#plan"><span data-zh="嫦娥五号">Chang’e 5</span> ↗</a><code>03_Moon_CE5</code></td><td>1</td><td>8</td><td>14.33 GB<small>10 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="CE6" href="./download.html?mission=CE6#plan"><span data-zh="嫦娥六号">Chang’e 6</span> ↗</a><code>04_Moon_CE6</code></td><td>1</td><td>13</td><td>21.37 GB<small>15 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="SLIM" href="./download.html?mission=SLIM#plan"><span data-zh="SLIM">SLIM</span> ↗</a><code>05_Moon_SLIM</code></td><td>1</td><td>1</td><td>2.67 GB<small>3 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="BG1" href="./download.html?mission=BG1#plan"><span data-zh="蓝色幽灵一号">Blue Ghost 1</span> ↗</a><code>06_Moon_BG1</code></td><td>1</td><td>4</td><td>8.49 GB<small>6 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="M20" href="./download.html?mission=M20#plan"><span data-zh="火星 2020 · 毅力号">Mars 2020 · Perseverance</span> ↗</a><code>07_Mars_M20</code></td><td>1</td><td>40</td><td>65.67 GB<small>42 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="MSL" href="./download.html?mission=MSL#plan"><span data-zh="火星科学实验室 · 好奇号">MSL · Curiosity</span> ↗</a><code>08_Mars_MSL</code></td><td>1</td><td>6</td><td>10.89 GB<small>8 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="H2" href="./download.html?mission=H2#plan"><span data-zh="隼鸟二号与 MASCOT">Hayabusa2 and MASCOT</span> ↗</a><code>09_Asteroid_H2</code></td><td>9</td><td>4</td><td>7.75 GB<small>6 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="OREX" href="./download.html?mission=OREX#plan"><span data-zh="OSIRIS-REx">OSIRIS-REx</span> ↗</a><code>10_Asteroid_OREX</code></td><td>3</td><td>3</td><td>6.37 GB<small>5 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="SIM" href="./download.html?mission=SIM#plan"><span data-zh="主库 39 条仿真">39 main simulations</span> ↗</a><code>11_Simulation</code></td><td>39</td><td>15</td><td>24.50 GB<small>17 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="pilot-CE6" href="./download.html?mission=pilot-CE6#plan"><span data-zh="月球 · 3 条">Moon · 3 flights</span> ↗</a><code>12_Simulation_Pilot/01_Moon_CE6</code></td><td>3</td><td>3</td><td>1.49 GB<small>4 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="pilot-M20" href="./download.html?mission=pilot-M20#plan"><span data-zh="火星 · 3 条">Mars · 3 flights</span> ↗</a><code>12_Simulation_Pilot/02_Mars_M20</code></td><td>3</td><td>3</td><td>1.55 GB<small>4 ZIP</small></td></tr>
+<tr><td><a data-nav data-whole="pilot-OREX" href="./download.html?mission=pilot-OREX#plan"><span data-zh="贝努 · 3 条">Bennu · 3 flights</span> ↗</a><code>12_Simulation_Pilot/03_Bennu_OREX</code></td><td>3</td><td>3</td><td>1.31 GB<small>4 ZIP</small></td></tr>
+</tbody></table></div>
+<p><span data-zh="00_StartHere 中的指南、清单和接收脚本只需取一次。三组多传感器仿真位于 12_Simulation_Pilot 下。">Get 00_StartHere once for the guide, manifests and receiver scripts. The three Pilot sites are under 12_Simulation_Pilot.</span></p>
+</details>
 <div class="da-options" id="presets">
 <button data-pick="slim"><span data-zh="SLIM 精简">SLIM starter</span></button>
 <button data-pick="ce6"><span data-zh="嫦娥六号">Chang’e 6</span></button>

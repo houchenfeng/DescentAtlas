@@ -3,7 +3,7 @@
 const {volumes:vol,descents:all,guide,sidecars}=window.DescentDownloads;
 const $=id=>document.getElementById(id), qs=s=>[...document.querySelectorAll(s)];
 const params=new URLSearchParams(location.search), byId=new Map(all.map(d=>[d.id,d]));
-let zh=params.get('lang')==='zh', mode='', pick=new Set(), extra=false;
+let zh=params.get('lang')==='zh', mode='', pick=new Set(), extra=false, mission='';
 if(!params.has('lang')) { try { zh=localStorage.getItem('descentatlas-lang')==='zh' } catch {} }
 const t=(en,cn)=>zh?cn:en, lang=()=>zh?'zh':'en';
 const names={Moon:['Moon','月球'],Mars:['Mars','火星'],Ryugu:['Ryugu','龙宫'],Bennu:['Bennu','贝努'],Itokawa:['Itokawa','丝川'],Eros:['Eros','爱神星']};
@@ -26,12 +26,12 @@ const make=(name,cls,content)=>{
 };
 const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[’'\s._\-/·]/g,'');
 const choices=all.map(d=>{
- const srch=clean([d.id,d.en,d.zh,d.mission,d.keywords,...names[d.body],...types[d.kind],isPilot(d)?'Pilot events event camera fisheye rolling shutter action mono stereo lidar 事件相机 鱼眼 运动相机 单目 双目 左右 激光雷达 点云':'',d.body==='Moon'?'lunar':'',d.body==='Mars'?'martian':'',d.mission==='M20'?'火星2020 Perseverance':'',d.mission.startsWith('CE')?'嫦娥'+d.mission.slice(2)+'号':'',d.mission==='H2'?'隼鸟二号 Hayabusa2':''].join(' '));
+ const srch=clean([d.id,d.en,d.zh,d.mission,d.keywords,...names[d.body],...types[d.kind],isPilot(d)?'Pilot events event camera fisheye rolling shutter action mono stereo lidar 事件相机 鱼眼 运动相机 单目 双目 左右 激光雷达 点云':'',d.body==='Moon'?'lunar':'',d.body==='Mars'?'martian':'',d.mission==='M20'?'火星2020 Perseverance':'',d.mission.startsWith('CE')?'嫦娥'+d.mission.slice(2)+'号':'',d.mission==='H2'?'隼鸟二号 Hayabusa2':''].join('|'));
  const row=make('div','da-option'), lab=make('label'), box=make('input'), text=make('span'), title=make('b'), sub=make('small'), preview=make('a');
  box.type='checkbox';box.value=d.id;
  box.onchange=()=>{
    box.checked?pick.add(d.id):pick.delete(d.id);
-   mode='';update();
+   mode='';mission='';update();
  };
  text.append(title,sub);lab.append(box,text);row.append(lab,preview);$('choices').append(row);
  return {d,srch,row,box,title,sub,preview};
@@ -77,7 +77,7 @@ function filter(){
  $('choices').scrollTop=0;
 }
 function choose(code,jump=false){
- mode=code;extra=['main','full'].includes(mode);
+ mode=code;mission='';extra=['main','full'].includes(mode);
  pick=new Set(all.filter(d=>code==='full'||code==='events'||code==='main'&&!isPilot(d)||code==='pilot'&&isPilot(d)||code==='slim'&&d.id==='SLIM'||code==='ce6'&&d.id==='CE6').map(d=>d.id));
  $('body').value='';$('kind').value=code==='pilot'?'pilot':'';$('find').value='';
  filter();update();revealSelected();
@@ -89,9 +89,10 @@ function revealSelected(){
 }
 function saveURL(){
  const url=new URL(location.href);
- for(const p of ['p','event','context'])url.searchParams.delete(p);
+ for(const p of ['p','event','context','mission'])url.searchParams.delete(p);
  url.searchParams.set('lang',lang());
- if(mode) url.searchParams.set('p',mode);
+ if(mission)url.searchParams.set('mission',mission);
+ else if(mode) url.searchParams.set('p',mode);
  else{url.searchParams.set('event',[...pick].join(','));if(extra)url.searchParams.set('context','1')}
  try { history.replaceState(null,'',url) } catch {}
 }
@@ -127,6 +128,7 @@ function prepare(){
  return {chosen,main,pilot,files,folders,bytes,unpacked,cmds,dest,notes};
 }
 function titleOf(d){
+ if(mission)return t('Full group · ','整组 · ')+mission;
  if(mode==='slim')return t('SLIM · Two volumes','SLIM · 两卷起步');
  if(mode==='full')return t('Complete release','完整库');
  if(mode==='main')return t('All of v1.0','主库全量');
@@ -190,8 +192,8 @@ function update(){
 }
 $('find').oninput=filter;$('body').onchange=filter;$('kind').onchange=filter;
 $('pick-matches').onclick=()=>{for(const {row,d}of choices)if(!row.hidden)pick.add(d.id);mode='';update()};
-$('clear-plan').onclick=()=>{mode='';extra=false;pick.clear();update()};
-$('context').onchange=()=>{mode='';extra=$('context').checked;update()};
+$('clear-plan').onclick=()=>{mode='';mission='';extra=false;pick.clear();update()};
+$('context').onchange=()=>{mode='';mission='';extra=$('context').checked;update()};
 for(const b of qs('[data-pick]')) b.onclick=e=>{e.preventDefault();choose(b.dataset.pick,b.tagName==='A')};
 $('locale').onclick=()=>{zh=!zh;try{localStorage.setItem('descentatlas-lang',lang())}catch{} translate();revealSelected()};
 $('copy-commands').onclick=async()=>{
@@ -212,7 +214,30 @@ $('export-files').onclick=()=>{
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 };
 changeSelect('kind',types,t('All types','全部类型'));
-if(params.has('event')){
+const startMission=params.get('mission');
+const chooseMission=code=>{
+ const selected=all.filter(d=>(isPilot(d)?'pilot-':'')+d.mission===code);
+ if(!selected.length)return false;
+ mission=code;mode='';extra=!isPilot(selected[0]);
+ pick=new Set(selected.map(d=>d.id));
+ $('find').value=selected[0].mission==='SIM'?'':selected[0].mission;
+ $('kind').value=selected[0].kind;$('body').value='';
+ filter();update();revealSelected();return true;
+};
+for(const a of qs('a[data-whole]'))a.addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ if(chooseMission(a.dataset.whole)){
+  $('by-mission').open=false;
+  const u=new URL(location.href);u.hash='plan';try{history.replaceState(null,'',u)}catch{}
+  $('plan').scrollIntoView({block:'start'});
+ }
+});
+function openFolderList(){if(location.hash==='#by-mission')$('by-mission').open=true}
+addEventListener('hashchange',openFolderList);openFolderList();
+if(startMission&&chooseMission(startMission)){
+ // Selection, directory scope and filters have been initialized together.
+}else if(params.has('event')){
  const ids=params.get('event').split(',').filter(k=>byId.has(k));
  pick=new Set(ids);extra=params.get('context')==='1';
  if(ids.length&&ids.every(id=>isPilot(byId.get(id)))){$('kind').value='pilot'}

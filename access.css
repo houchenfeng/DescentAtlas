@@ -213,3 +213,25 @@
 .da-page h1 span{color:var(--ink)}.da-total small{margin-left:7px}.da-page summary{display:flex;align-items:center;gap:14px;justify-content:space-between}.da-page summary:after{content:"+";margin-left:auto;font:600 19px var(--mono);color:var(--teal)}.da-page details[open] summary:after{content:"−"}.da-picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.da-picked button{padding:4px 8px;border-radius:5px;border:1px solid #c6d5cd;background:#fafbf6;color:#1d4946;font:600 12px/1.5 var(--mono)}.da-picked button:hover{background:#fff}
 .da-handbook{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 @media(max-width:830px){#download .sec-head{flex-wrap:wrap;align-items:flex-start;gap:16px}.da-handbook{gap:8px 14px}}
+.da-dirlist{margin:0 0 18px;border-block:1px solid var(--line)}
+.da-dirlist summary{padding:15px 0;color:var(--teal);font-size:16px}
+.da-dirlist summary small{color:var(--muted);font-size:13px;font-weight:550}
+.da-dirlist .da-table{max-height:438px;overflow:auto;margin:14px 0;background:#fffefa;border:1px solid var(--line);border-radius:8px}
+.da-dirlist table{width:100%;table-layout:auto;font-size:14px;border-collapse:collapse}
+.da-dirlist table td,.da-dirlist table th{padding:13px 18px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);line-height:1.4}
+.da-dirlist table th{position:sticky;top:0;background:#e7efe8;font-weight:720;color:#1b4d48}
+.da-dirlist table td:first-child,.da-dirlist table th:first-child{text-align:left}
+.da-dirlist table a{font-weight:750;color:var(--teal)}
+.da-dirlist code,.da-dirlist table small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.da-dirlist table tr:hover{background:#f2f6f0}
+.da-dirlist p:last-child{margin-bottom:16px}
+@media(max-width:650px){
+ .da-dirlist summary small{display:none}
+ .da-dirlist table{font-size:13px}
+ .da-dirlist table td,.da-dirlist table th{padding:11px 7px}
+ .da-dirlist th:nth-child(3),.da-dirlist td:nth-child(3){display:none}
+ .da-dirlist td:first-child{width:55%}
+ .da-dirlist td:last-child{white-space:nowrap}
+ .da-dirlist code{font-size:11px}
+ .da-dirlist table th{font-size:12px}
+}
