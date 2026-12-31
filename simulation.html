@@ -50,10 +50,12 @@ article{background:white;border:1px solid var(--line);border-radius:10px;overflo
 .hint{color:var(--sub);font-size:13px;line-height:1.5;padding:0 14px 13px}
 article{scroll-margin-top:18px}.foot a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:391px){.controls{gap:7px;padding-inline:10px}.controls .play{padding:7px 9px}.controls a,.chooser select{font-size:12px}.right{font-size:13px}}
-</style></head>
+</style><link rel="stylesheet" href="./access.css?v=20261231d">
+</head>
 <body id="top">
 <header><nav class="contain"><a class="brand" id="home" href="./index.html"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M3 23 22 33 41 23M3 30 22 40 41 30M3 16 14 10 Q22 20 30 10 L41 16 22 26Z" stroke="#153437" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="6" r="4.8" fill="#bc582c"/></svg>DescentAtlas</a><div class="right"><a href="./gifs.html" id="back"></a><button id="lang">中文</button></div></nav></header>
 <main class="contain"><div class="hero"><div><div class="over" id="over"></div><h1 id="title"></h1></div><p id="intro"></p></div>
+<div class="da-gallery-links"><a id="take-pilot" href="./download.html?p=pilot#plan"></a><a id="take-pair" href="./downloads/DescentAtlas-Pilot-Sample.zip" download></a><a id="see-sensors" href="./download.html#fields"></a></div>
 <div class="headerline"><div class="tabs" id="tabs" role="group"></div><span id="scale"></span></div>
 <div id="main"></div>
 <div class="explain"><div><h3 id="what"></h3><p id="bodytext"></p></div><div><h3 id="limits"></h3><p id="limittext"></p></div></div>
@@ -131,12 +133,19 @@ function makeCard(r){
  }
  pick.onchange=select;next.onclick=()=>{pick.selectedIndex=(pick.selectedIndex+1)%camKeys.length;select()};
  imgbtn.onclick=btn.onclick=()=>{const playing=player===draw;stop();if(playing)return;player=draw;chosen=r.id;saveState();draw(true)};
- draw(false);card.append(row,chooser,imgbtn,controls,note,hint);return card
+ const zip=el('a','da-data-link',tr('Download this flight · ','下载本航迹 · ')+r.id+' ↗');
+ zip.href='./download.html?event='+encodeURIComponent(r.id)+'&lang='+(zh?'zh':'en')+'#plan';
+ draw(false);card.append(row,chooser,imgbtn,controls,note,hint,zip);return card
 }
 function build(){
  stop();document.documentElement.lang=zh?'zh-CN':'en';const lang=zh?'zh':'en';
  $('home').href='./index.html?lang='+lang;$('back').href=(local?'./index.html':'./gifs.html')+'?lang='+lang;
  set('back',local?'Sensor viewer':'120 GIFs · v1.0',local?'查看传感器':'主库 120 个 GIF');set('lang','中文','EN');
+ $('take-pilot').href='./download.html?lang='+lang+'&p=pilot#plan';
+ $('see-sensors').href='./download.html?lang='+lang+'#fields';
+ set('take-pilot','All 9 flights · 4.06 GB ↗','全部 9 条航迹 · 4.06 GB ↗');
+ set('take-pair','Two instants · 17.90 MB ↓','两时刻样例 · 17.90 MB ↓');
+ set('see-sensors','Read events, fisheye and LiDAR ↗','读取事件相机、鱼眼和激光雷达 ↗');
  set('over','SIMULATION PILOT   /   9 FLIGHTS · 54 GIFs','多传感器仿真试验  /  9 条航迹 · 54 个 GIF');
  set('title','Three sites, nine descents','三处真实地形，九条下降航迹');document.title=$('title').textContent+' · DescentAtlas';
  set('intro','Each site has a replay of registered camera poses, a vertical approach and a lateral divert. Choose one of six cameras for each trajectory. Each GIF keeps that view and its own depth for all 72 instants. These pilot sequences are separate from the 59 descents in v1.0.','每处地形各有一条配准轨迹回放、一条垂直下降和一条侧向机动。每条航迹可选 6 路相机，各自的 GIF 保留全部 72 个时刻，右侧显示本路光轴深度。试验序列单列，未计入 v1.0 的 59 条。');

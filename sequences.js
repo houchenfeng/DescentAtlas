@@ -59,7 +59,7 @@
    $('search').placeholder=tr('Event, UID or stream','序列、UID 或相机流');
    for(const id of ['back','home'])$(id).href='./index.html?lang='+lang();
    $('gif-gallery').href='./gifs.html?lang='+lang();
-   $('sources').href='./sources.html?lang='+lang();$('catalogue').href='./catalogue.html?lang='+lang();$('downloads').href='./index.html?lang='+lang()+'#download';
+   $('sources').href='./sources.html?lang='+lang();$('catalogue').href='./catalogue.html?lang='+lang();$('downloads').href='./download.html?lang='+lang()+(picked?'&event='+encodeURIComponent(picked):'')+'#plan';
  }
  function filter(prefer,idx,keep=false){
    const m=$('mission').value,g=$('gate').value;
@@ -99,6 +99,7 @@
    const streamView=!current&&stream?incoming.views?.find(v=>v.stream_id===stream)?.id:undefined;
    const initialView=current?undefined:opts.get('view')||frameView||streamView;
    picked=k;current=map.get(k);const e=current;
+   $('downloads').href='./download.html?lang='+lang()+'&event='+encodeURIComponent(k)+'#plan';
    if(!keep||!e.channels.includes(stream))stream='';
    $('matches').querySelectorAll('button').forEach(b=>{
      const active=b.dataset.event===k;b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-current',String(active));

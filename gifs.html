@@ -104,6 +104,7 @@ h1:lang(zh){letter-spacing:0}
 .footnote{gap:15px;flex-wrap:wrap}
 @media(max-width:365px){.channels select,.channels .solo,.channels button{font-size:12px}.channels button{padding-inline:7px}.download{padding-inline:0}.sample{font-size:12px}}
 </style>
+<link rel="stylesheet" href="./access.css?v=20261231d">
 </head>
 <body id="top">
 <a class="skip-link" id="skip" href="#filters">Skip to filters</a>
@@ -114,7 +115,7 @@ h1:lang(zh){letter-spacing:0}
 <main class="container">
 <div class="intro"><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div>
 <p id="intro"></p></div>
-<a id="pilot" href="./simulation.html" style="display:inline-block;margin:0 0 18px;color:#944321;text-decoration:underline;text-underline-offset:4px;font-weight:700;font-size:14px"></a>
+<div class="da-gallery-links"><a id="pilot" href="./simulation.html"></a><a href="./download.html" id="access-guide"></a></div>
 <div class="filters" id="filters"><div class="group" role="group" id="groups"></div>
 <label class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.3 15.3 6 6"/></svg>
 <input type="search" autocomplete="off" id="q" maxlength="100"></label></div>
@@ -169,8 +170,14 @@ h1:lang(zh){letter-spacing:0}
    const name=label(v)+'  ·  '+resolution;
    return name+(list.some(a=>a!==v&&label(a)===label(v)&&a.source_width===v.source_width&&a.source_height===v.source_height)?'  ·  '+span(v):'');
  }
+ function openLinks(){
+   const a=selected&&!selected.el.hidden?selected:null;
+   $('sequence').href=offline?'./index.html':linkTo('sequences')+(a?'&event='+encodeURIComponent(a.f.id)+'&view='+encodeURIComponent(a.v.id):'');
+   $('access-guide').href=linkTo('download')+(a?'&event='+encodeURIComponent(a.f.id):'')+'#plan';
+   set('access-guide','Select data and ZIPs ↗','按序列选卷下载 ↗');
+ }
  function persist(c){
-   if(c)selected=c;
+   if(c)selected=c;openLinks();
    const u=new URL(location.href);
    for(const k of ['scope','filter','body','event','view'])u.searchParams.delete(k);
    if(group==='all')u.searchParams.delete('group');else u.searchParams.set('group',group);
@@ -236,6 +243,8 @@ h1:lang(zh){letter-spacing:0}
      c.next.setAttribute('aria-label',c.next.title+' · '+title(f));
    }else c.single.textContent=txt;
    c.go.textContent=tr('Sequence ↗','进入序列 ↗');
+   c.volumes.href='./download.html?'+new URLSearchParams({event:f.id,lang:language()})+'#plan';
+   c.volumes.textContent=tr('Download data · ','下载数据 · ')+f.id+' ↗';
    c.go.setAttribute('aria-label',tr('Open sequence','进入序列')+' · '+title(f)+' · '+txt);
    c.download.href=asset(v.gif);c.download.download=v.id+'.gif';
    c.download.textContent='GIF ↓';
@@ -267,7 +276,8 @@ h1:lang(zh){letter-spacing:0}
    const sample=node('div','sample');c.n=node('span');c.total=node('span');sample.append(c.n,c.total);
    c.layout=node('p','layout');c.stream=node('p','format');
    c.play.onclick=c.toggle.onclick=()=>play(c);
-   c.el.append(meta,heading,channels,c.toggle,act,sample,c.layout,c.stream);
+   c.volumes=node('a','da-data-link');
+   c.el.append(meta,heading,channels,c.toggle,act,sample,c.layout,c.stream,c.volumes);
    $('gallery').append(c.el);media(c,false);
  }
  for(const [id,en,cn] of groups){
@@ -299,7 +309,7 @@ h1:lang(zh){letter-spacing:0}
  function translate(){
   document.documentElement.lang=zh?'zh-CN':'en';
   const home=offline?'./index.html':linkTo('index');
-  $('brand').href=home;$('sequence').href=offline?home:linkTo('sequences')+'&event=CE6';
+  $('brand').href=home;
   $('source').href=offline?'./index.html#read':linkTo('sources')+'#gifs-'+language();
   if(!offline){
    $('catalogue').href=linkTo('catalogue')+'&event=all';
@@ -330,7 +340,7 @@ h1:lang(zh){letter-spacing:0}
   $('groups').setAttribute('aria-label',tr('Filter by mission group','按任务类别筛选'));
   for(const {b,en,cn,count} of buttons)b.replaceChildren(tr(en,cn),node('small','',count));
   cards.forEach(details);
-  filter();
+  filter();openLinks();
  }
  if(!offline)$('language').onclick=()=>{
   zh=!zh;try{localStorage.setItem('descentatlas-lang',language())}catch{}

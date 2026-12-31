@@ -17,7 +17,7 @@
 <script>document.documentElement.className='js'</script>
 <script defer src="./assets/coverage.js"></script>
 <script defer src="./assets/frames.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=20261231d"></script>
 <script defer src="./assets/moon-relief.js"></script>
 <script defer src="./assets/relief.js"></script>
 <script defer src="./assets/films.js?v=20261231a"></script>
@@ -45,6 +45,7 @@
 @media(max-width:500px){.top .utilities{gap:12px}.top .brand{font-size:18px;gap:6px}.top .brand img{width:29px;height:29px}}
 @media(max-width:380px){.top .utilities{gap:9px}.top .brand{font-size:16px;gap:4px}.top .brand img{width:25px;height:25px}.top .gif-badge{font-size:11.5px;padding:6px 8px}.top .lang{font-size:12px}}
 </style>
+<link rel="stylesheet" href="./access.css?v=20261231d">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -82,10 +83,10 @@
  <div class="hero-text">
   <div class="eyebrow mission-id"><span class="tick"></span><span data-zh="月球与火星下降数据集">Lunar and Martian descent</span><b>V1.0</b></div>
   <h1 id="hero-title">Descent<span>Atlas</span></h1>
-  <p class="intro" data-zh="从嫦娥六号的月背撞击坑到毅力号的杰泽罗着陆场，沿真实下降序列对照影像、米制深度与相机位姿。">Follow Chang’e 6 down to the lunar farside and Perseverance into Jezero crater. Each sequence links camera images to metric depth and pose.</p>
+  <p class="intro" data-zh="从嫦娥六号的月背撞击坑到毅力号的杰泽罗着陆场，沿真实下降序列对照影像、米制深度与相机位姿。">Follow Chang’e 6 down to the lunar farside and Perseverance into Jezero crater. Compare camera images with metric depth and pose where available.</p>
   <div class="actions">
    <a class="btn solid" data-sequences="" href="./sequences.html"><span data-zh="浏览 59 条序列">Explore 59 sequences</span><svg class="ic"><use href="#arr"/></svg></a>
-   <a class="btn rim" href="#download"><svg class="ic"><use href="#down"/></svg><span data-zh="获取数据">Get data</span></a>
+   <a class="btn rim" href="#download"><svg class="ic"><use href="#down"/></svg><span data-zh="下载与指南">Downloads &amp; guide</span></a>
   </div>
  </div>
  <figure class="terrain" aria-label="3D · Moon and Mars">
@@ -125,7 +126,7 @@
 <a data-gifs="mars" href="./gifs.html?group=mars"><span data-zh="火星实拍">Mars · real</span><b>3</b></a>
 <a data-gifs="asteroids" href="./gifs.html?group=asteroids"><span data-zh="小天体实拍">Asteroids · real</span><b>43</b></a>
 <a data-gifs="sim" href="./gifs.html?group=sim"><span data-zh="仿真">Simulation</span><b>52</b></a>
-<a style="color:#fff;background:#a44823;grid-column:1/-1" data-pilot href="./simulation.html"><span data-zh="多传感器仿真 · 9 条轨迹，54 个 GIF ↗">Multisensor pilot · 9 flights, 54 GIFs ↗</span></a>
+<a style="color:#fff;background:#a44823;grid-column:1/-1" data-pilot href="./simulation.html"><span data-zh="多传感器仿真 · 事件相机、鱼眼等 54 个 GIF ↗">Sensor simulations · Events, fisheye and more · 54 GIFs ↗</span></a>
 </div>
  <div class="film-shell" data-player>
  <p class="film-intro" data-zh="嫦娥三至六号各有一条下降序列。先选一次下降，再选镜头。每个 GIF 全程使用同一相机、模式和画幅，原序列保留所有相机记录。">Choose a descent, then a camera. Each GIF keeps one camera, mode and image size throughout. The full sequence retains all camera records, with one descent for each Chang’e landing.</p>
@@ -234,11 +235,32 @@
 </section>
 <section class="wrap block" id="download">
  <div class="sec-head">
-  <div><p class="eyebrow"><b>04</b><span data-zh="获取数据">Data access</span></p>
-  <h2 data-zh="目录、评测工具与样例">Catalogue, tools and samples</h2></div>
-  <a href="./downloads/SHA256SUMS" class="link" download><span data-zh="下载 SHA-256 校验表">SHA-256 checksums</span><svg class="ic"><use href="#down"/></svg></a>
+ <div><p class="eyebrow"><b>04</b><span data-zh="获取数据">Data access</span></p><h2><span data-zh="数据下载与使用指南">Downloads and user guide</span></h2></div>
+ <a class="link" data-access="download.html#restore" href="./download.html#restore"><span data-zh="查看还原与使用步骤">Installation and use</span> <svg class="ic"><use href="#arr"/></svg></a>
  </div>
- <div class="lookup-note"><a class="link" href="./catalogue.html" data-catalogue=""><span data-zh="在线检索全部 24,504 条记录">Search all 24,504 records online</span><svg class="ic"><use href="#arr"/></svg></a></div>
+ <div class="da-home">
+ <div class="da-archive">
+ <p class="da-archive-head"><span data-zh="完整数据集">Complete archive</span> <span><span data-zh="北航网盘">Beihang Drive</span></span></p>
+ <div class="da-amount">184.82 <small>GB</small></div>
+ <p><span data-zh="主库 119 卷 · 多传感器仿真 10 卷 · 指南 1 卷">119 main ZIPs · 10 Pilot ZIPs · 1 guide ZIP</span></p>
+ <p class="da-state"><span data-zh="整库外链待开放 · 下方样例可直接下载">Public link pending · samples available below</span></p>
+ <div class="da-aux"><a data-access="download.html?p=full#plan" href="./download.html?p=full#plan"><span data-zh="整库文件与还原命令">All files and commands</span> →</a>
+ <a href="./downloads/DescentAtlas-archives.csv" download><span data-zh="157 个文件 · CSV">157 files · CSV</span> ↓</a></div>
+ </div>
+ <div class="da-quick">
+ <p class="da-over"><span class="da-dot"></span><span data-zh="20 次实拍下降与 48 条仿真航迹">20 real descents + 48 simulations</span></p>
+ <h3><span data-zh="只下载一条下降序列">Download a single descent</span></h3>
+ <p><span data-zh="先用两卷 SLIM 实拍数据跑通评测（1.06 GB），也可以试读月面仿真的事件相机、鱼眼、双目、卷帘快门和激光雷达。">Try SLIM with two ZIPs (1.06 GB), or inspect event, fisheye, stereo, rolling-shutter and LiDAR data from a simulated lunar flight.</span></p>
+ <div class="da-actions"><a class="da-primary" href="./download.html#plan" data-access="download.html#plan"><span data-zh="按下降序列选卷">Select ZIPs by descent</span> →</a>
+ <a class="da-line" href="./downloads/DescentAtlas-StartHere.zip" download><span data-zh="接收工具包">Starter kit</span> · 5.26 MB ↓</a></div>
+ <div class="da-home-links"><a class="da-home-link" href="./downloads/DescentAtlas-Pilot-Sample.zip" download><span data-zh="传感器样例">Sensor sample</span> · 17.90 MB ↓</a>
+ <a class="da-home-link" data-access="simulation.html?event=CE6_replay&amp;view=events" href="./simulation.html?event=CE6_replay&amp;view=events"><span data-zh="事件相机">Events</span> ↗</a>
+ <a class="da-home-link" data-access="simulation.html?event=CE6_replay&amp;view=fisheye" href="./simulation.html?event=CE6_replay&amp;view=fisheye"><span data-zh="鱼眼">Fisheye</span> ↗</a></div>
+ </div>
+ </div>
+ <div class="da-home-tops" id="samples"><h3><span data-zh="目录、评测工具与样例">Catalogue, tools and samples</span></h3><div>
+ <a class="link" href="./catalogue.html" data-catalogue=""><span data-zh="在线检索 24,504 条记录">Browse 24,504 records</span> ↗</a>
+ <a href="./downloads/SHA256SUMS" class="link" download><span data-zh="官网小包校验表">Website ZIP checksums</span> ↓</a></div></div>
  <div class="downloads">
   <article>
    <div class="tile index-img" aria-hidden="true"><svg id="chart" viewBox="0 0 384 168" preserveAspectRatio="xMidYMid slice"></svg></div>
@@ -283,7 +305,7 @@
    <a class="dl" href="./downloads/DescentAtlas-Sim-MPHX.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载仿真样例">Get sim sample</span><span class="file">ZIP · 11.46 MB</span></a>
   </article>
  </div>
- <div class="download-note"><p data-zh="本页提供完整目录、序列工具与四组样例。完整影像和深度库未在此镜像。各任务影像与地形遵循原始来源的使用条件。">Includes the full catalogue, sequence tools and four samples. The complete imagery and depth archive is not mirrored here. Reuse conditions vary by source.</p>
+ <div class="download-note"><p><span data-zh="接收工具用于还原网盘分卷。官网样例可单独解压使用。请保留原始来源与任务署名，遵循各数据源的使用条件。">Use the starter kit to restore the larger volumes. The examples above open independently. Keep the credits and terms for each original source.</span></p>
  <a class="link" href="./sources.html"><span data-zh="来源与使用说明">Sources and reuse</span><svg class="ic"><use href="#arr"/></svg></a></div>
 </section>
 <section class="wrap paper block" id="paper">

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download DescentAtlas · Files and instructions</title>
+<meta name="description" content="Select lunar, Martian and asteroid descent sequences. Find the ZIP volumes, read camera and LiDAR data and evaluate a flight.">
+<meta name="theme-color" content="#faf9f5">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./access.css?v=20261231d">
+<script defer src="./assets/download-data.js?v=20261231d"></script>
+<script defer src="./download.js?v=20261231d"></script>
+</head>
+<body class="da-page" id="top">
+<a class="skip" href="#plan"><span data-zh="跳至选卷">Skip to selection</span></a>
+<header class="da-mast"><div class="da-width">
+<a class="da-brand" data-nav href="./index.html"><img src="./assets/mark.svg" width="33" height="33" alt="">DescentAtlas</a>
+<nav><a href="#plan"><span data-zh="按需选卷">Select files</span></a><a href="#restore"><span data-zh="还原指南">Restore</span></a><a href="#fields"><span data-zh="数据格式">Formats</span></a><a data-nav href="./index.html#samples"><span data-zh="更多样例">Samples</span></a></nav>
+<button type="button" class="lang" id="locale" aria-label="切换至中文">中文</button>
+</div></header>
+<main class="da-width">
+<section class="da-head" id="archive">
+<div><p class="da-over"><span class="da-dot"></span><span data-zh="数据发布">Data release</span> <b>v1.0 ＋ Pilot</b></p>
+<h1><span data-zh="下载 DescentAtlas">Download DescentAtlas</span></h1>
+<p class="da-lead"><span data-zh="先试读一次月球下降，按航次选卷，或保留全部任务资料。选定后即可获得文件名、存储需求与还原命令。">Start with a lunar landing, select a flight or keep every mission file. The planner lists the ZIPs and commands for your selection.</span></p>
+<div class="da-actions"><a class="da-primary" href="#plan"><span data-zh="选择要下载的数据">Choose my files</span> <i>↓</i></a><a class="da-line" id="manual" download href="./downloads/Guide.en.md"><span data-zh="离线使用指南">Offline guide</span> <i>↓</i></a></div>
+</div>
+<aside class="da-archive">
+<p class="da-archive-head"><span data-zh="完整数据集">Complete archive</span><span><span data-zh="北航网盘">Beihang Drive</span></span></p>
+<div class="da-amount">184.82 <small>GB</small></div>
+<p><span data-zh="主库 119 卷 · 多传感器仿真 10 卷 · 指南 1 卷">119 main ZIPs · 10 Pilot ZIPs · 1 guide ZIP</span></p>
+<p class="da-state"><span data-zh="整库外链待开放 · 下方样例可直接下载">Public link pending · samples available below</span></p>
+<div class="da-aux"><a href="./downloads/DescentAtlas-archives.csv" download><span data-zh="全部 157 个文件 · CSV">All 157 files · CSV</span> ↓</a><a href="?p=full#plan" data-pick="full"><span data-zh="整库方案">Full plan</span> →</a></div>
+</aside>
+</section>
+<noscript><p>下载 <a href="./downloads/Guide.zh-CN.md">中文指南</a> 或 <a href="./downloads/DescentAtlas-archives.csv">文件清单</a>。Enable JavaScript to select files or read the <a href="./downloads/Guide.en.md">offline guide</a>.</p></noscript>
+<div class="da-jump">
+<div><span class="da-num">01</span><div><b><span data-zh="先取接收工具包">Get the starter kit</span></b><p><span data-zh="含接收脚本、清单、分任务说明和双语指南。">Scripts, manifests, folder notes and both guides.</span></p>
+<a class="da-line" href="./downloads/DescentAtlas-StartHere.zip" download><span data-zh="下载工具包">Starter kit</span> · 5.26 MB ↓</a></div></div>
+<div><span class="da-num">02</span><div><b><span data-zh="试读事件相机、鱼眼与激光雷达">Try the multi-sensor sample</span></b><p><span data-zh="嫦娥六号着陆区仿真，含连续两个时刻和读取脚本。">Two simulated instants from the Chang’e 6 site, with a Python reader.</span></p>
+<a class="da-line" href="./downloads/DescentAtlas-Pilot-Sample.zip" download><span data-zh="传感器样例">Sensor sample</span> · 17.90 MB ↓</a> <a class="da-line" href="#fields"><span data-zh="读取示例">How to read it</span> →</a></div></div>
+</div>
+<section id="plan" class="da-section">
+<div class="da-title"><div><p class="da-over"><span data-zh="文件选择">File selection</span></p><h2><span data-zh="选择下降序列">Which descents do you need?</span></h2></div><a class="da-line" href="./downloads/DescentAtlas-sequences.csv" download><span data-zh="序列与分卷对照表 · CSV">Sequence to ZIP map · CSV</span> ↓</a></div>
+<div class="da-options" id="presets">
+<button data-pick="slim"><span data-zh="SLIM 精简">SLIM starter</span></button>
+<button data-pick="ce6"><span data-zh="嫦娥六号">Chang’e 6</span></button>
+<button data-pick="pilot"><span data-zh="多传感器 · 9 条">Multi-sensor · 9</span></button>
+<button data-pick="events"><span data-zh="全部下降 · 68 条">All descents · 68</span></button>
+<button data-pick="main"><span data-zh="主库全量">All v1.0</span></button>
+<button data-pick="full"><span data-zh="完整库">Complete archive</span></button>
+</div>
+<div class="da-work">
+<section class="da-picker" aria-labelledby="pick-title">
+<h3 id="pick-title" class="da-vh"><span data-zh="可选序列">Available descents</span></h3>
+<div class="da-filter">
+<label><span class="da-vh"><span data-zh="搜索名称或编号">Search by name or ID</span></span><input id="find" type="search" maxlength="90" autocomplete="off" placeholder="Mission, camera or ID"></label>
+<label><span class="da-vh"><span data-zh="目标天体">Target body</span></span><select id="body"></select></label>
+<label><span class="da-vh"><span data-zh="数据类型">Collection</span></span><select id="kind"></select></label>
+</div>
+<div class="da-choosebar"><span id="match" role="status"></span><button id="pick-matches"><span data-zh="加入筛选结果">Add matches</span></button><button id="clear-plan"><span data-zh="清空">Clear</span></button></div>
+<div id="choices" class="da-choices" role="group" aria-labelledby="pick-title"></div>
+<label class="da-context"><input type="checkbox" id="context"><span><span data-zh="选中主库序列时，一并保留所属任务的全部分卷">Include the complete v1.0 mission folders for the selected descents</span></span></label>
+</section>
+<aside class="da-summary" id="summary"><div id="numbers" aria-live="polite" aria-atomic="true"></div>
+<div id="take" hidden>
+<div id="folders"></div>
+<div class="da-actions"><button class="da-primary" id="export-files"><span data-zh="保存文件清单">Save file list</span> ↓</button><a class="da-minor" href="#restore"><span data-zh="查看命令">Show commands</span> ↓</a></div>
+<details id="files-detail"><summary id="files-label"></summary><div id="filenames"></div></details>
+</div>
+<p class="da-hint"><span data-zh="选择序列只会生成清单。请按清单从北航网盘分批保存原名 ZIP。">Selection only prepares a list. Save the ZIPs from Beihang Drive using their original names.</span></p>
+
+</aside></div>
+</section>
+<section id="restore" class="da-section">
+<div class="da-title"><div><p class="da-over"><span data-zh="使用指南">Getting started</span></p><h2><span data-zh="还原数据">Restore the data</span></h2></div><a class="da-line" data-nav href="./sources.html"><span data-zh="来源和使用条件">Sources and terms</span> ↗</a></div>
+<div class="da-guide">
+<article><span class="da-num">01</span><div><h3><span data-zh="保留分卷的原名与目录">Keep the original ZIP names</span></h3><p><span data-zh="把接收工具包解压到新目录，按清单放入各任务 ZIP。若网盘额外套了一层压缩包，先解开外层，保留里面的每个独立 ZIP。">Extract the starter kit in a new directory. Place downloaded ZIPs in the listed folders. If the drive wraps them together, extract that outer layer only. Keep each volume separate.</span></p><a class="da-line" download href="./downloads/DescentAtlas-StartHere.zip"><span data-zh="下载接收工具包">Get starter kit</span> ↓</a></div></article>
+<article><span class="da-num">02</span><div><h3><span data-zh="在数据根目录打开终端">Open a terminal in the data directory</span></h3><p><span data-zh="进入包含 00_StartHere 的目录，使用 Python 3.10 及以上版本。建序列需要 NumPy，示例读取还需要 Pillow。接收脚本离线运行，解压时自动检查所选分卷。">Run from the parent of 00_StartHere with Python 3.10 or later. Install NumPy for sequence construction and Pillow for the sample reader. The receivers run offline and check the selected ZIPs during extraction.</span></p><code>python -m pip install numpy pillow</code></div></article>
+<article><span class="da-num">03</span><div><h3><span data-zh="运行选中方案的命令">Run the selected commands</span></h3><p><span data-zh="生成序列与还原 Pilot 时请指定新输出目录。默认同盘使用硬链接，数据只读。跨盘时在建序列命令末尾加 --mode copy 并留出额外空间。">Use new output folders for the event builder and Pilot. Keep hard-linked data read-only. For a different file system add --mode copy to the builder and allow extra space.</span></p></div></article>
+</div>
+<div id="command-box" class="da-terminal"><div><span id="cmd-title"></span><button type="button" id="copy-commands"><span data-zh="复制命令">Copy commands</span></button></div><pre tabindex="0"><code id="commands"></code></pre></div>
+<div class="da-after" id="after"></div>
+</section>
+<section class="da-section" id="fields">
+<div class="da-title"><div><p class="da-over"><span data-zh="传感器数据">Sensor data</span></p><h2><span data-zh="读懂一个采样区间">Read one interval</span></h2></div><a class="da-line" href="./downloads/DescentAtlas-Pilot-Sample.zip" download><span data-zh="两时刻样例">Two-instant sample</span> · 17.90 MB ↓</a></div>
+<div class="da-example">
+<div><h3><span data-zh="为什么从第 1 号记录开始？">Why frame 1?</span></h3>
+<p><span data-zh="第 0 号记录没有前一时刻，事件数组为空。月面样例的第 1 号记录含 38,784 个亮度事件与 12,156 个模拟激光回波。在解压所得样例文件夹的上一级目录运行下方命令。">Frame 0 has no preceding interval. In the lunar sample, frame 1 contains 38,784 brightness events and 12,156 simulated LiDAR returns. Run these commands from the folder containing the extracted sample.</span></p>
+<pre tabindex="0"><code>cd DescentAtlas-Pilot-Sample
+python -m pip install numpy pillow
+python inspect_descent.py CE6_replay --frame 1</code></pre>
+<a class="da-line" download href="./downloads/inspect_descent.py"><span data-zh="单独下载读取脚本">Python reader</span> ↓</a>
+</div><div class="da-pics">
+<a data-nav href="./simulation.html?event=CE6_replay&amp;view=events"><img src="./assets/pilot/CE6_replay/events.png" alt="" width="704" height="382" loading="lazy"><span><span data-zh="事件相机 · 全航迹">Event camera · full replay</span> ↗</span></a>
+<a data-nav href="./simulation.html?event=CE6_replay&amp;view=fisheye"><img src="./assets/pilot/CE6_replay/fisheye.png" alt="" width="704" height="382" loading="lazy"><span><span data-zh="鱼眼相机 · 全航迹">Fisheye · full replay</span> ↗</span></a>
+</div></div>
+<div class="da-fields">
+<div><b><span data-zh="影像与位姿">Images and poses</span></b><p><span data-zh="从 frames.csv 关联 poses.csv。T_cw 把世界坐标变换到相机坐标。卷帘快门要使用 action_T_cw_rows。三种光照共用同一条仿真轨迹。">Join frames.csv to poses.csv. T_cw maps world to camera. Use action_T_cw_rows for the rolling-shutter camera. Three light settings share each simulated path.</span></p></div>
+<div><b><span data-zh="深度与斜距">Depth and range</span></b><p><span data-zh="Pilot 中的 *_z_m 是米制光轴深度，有效性取 *_mask 最低位。激光雷达提供欧氏斜距，带噪数据读取 range_measured_m 和 returned。">In Pilot, *_z_m is optical-axis depth in metres. Check the low bit of *_mask. LiDAR range is radial. Use range_measured_m with returned for noisy measurements.</span></p></div>
+<div><b><span data-zh="亮度事件">Brightness events</span></b><p><span data-zh="在 events/*.npz 读取 t_us、x、y 和 polarity。时间从仿真航次起点按微秒计。事件采用任务光照。事件相机、鱼眼和激光雷达均为仿真传感器。">Read t_us, x, y and polarity in events/*.npz. Time starts with the simulated flight. Events use mission lighting. The sensor suite is simulated, including the LiDAR and fisheye.</span></p></div>
+</div>
+</section>
+<section class="da-section" id="faq"><h2><span data-zh="评测前须知">Before you evaluate</span></h2>
+<details open><summary><span data-zh="全部下降序列和完整库有什么区别？">How is the complete archive different from all descents?</span></summary>
+<p><span data-zh="68 条下降用到 112 个不重复的 ZIP。完整库另有 17 个含其他记录或配套资料的卷和 1 个指南 ZIP。主库 24,504 条记录中，20,447 帧归入 59 次下降。9 条 Pilot 航迹单独统计。">The 68 descents use 112 ZIPs after deduplication. The complete release adds 17 volumes with other records or supporting assets and the guide ZIP. The main index has 24,504 records, including 20,447 frames in 59 descents. The nine Pilot flights are separate.</span></p></details>
+<details><summary><span data-zh="哪些数据可以评分？">Which records can be scored?</span></summary>
+<p><span data-zh="按 score_candidate、有效掩码和每条序列的评测规则筛选。H2_MASCOT 仅有影像。部分实拍位姿和地形参考相互关联，请与仿真几何分开报告，避免将配准参考当作独立实测真值。">Use the score_candidate field, validity masks and per-event rules. H2_MASCOT is image-only. Real-data references derived from terrain and navigation can be correlated with camera poses. Report these separately from synthetic geometry.</span></p></details>
+<details><summary><span data-zh="如何提交预测深度？">How should predictions be named?</span></summary>
+<p><span data-zh="预测放在库外，主库按六位 frame_idx 保存 .npy 文件，单位为米，使用光轴深度和参考分辨率。以下命令适用于单独生成的 SLIM 目录。">Keep predictions outside the data. For v1.0 use the six-digit frame_idx and save each map as a NumPy array of optical-axis metres at reference resolution. The example assumes a SLIM-only build.</span></p><pre><code>python Atlas/Sequences/01_Moon/05_SLIM/evaluate.py --pred pred/SLIM --out slim-results.json</code></pre></details>
+<details><summary><span data-zh="提示缺卷怎么办？">What if a ZIP is missing?</span></summary><p><span data-zh="检查是否多套了一层 ZIP、文件名带有重复下载后缀或目录层级错误。整任务命令要求所有任务卷。只取下降序列时，使用上面的选卷命令，缺哪卷就补哪卷。">Check for an outer ZIP, a renamed file or an extra directory level. A mission command requires every mission volume. For an event subset, use the commands above. Resume by saving only the missing volumes.</span></p></details>
+<details><summary><span data-zh="如何引用原始来源？">Where should I find the original sources?</span></summary><p><span data-zh="保留任务署名、原始 UID、产品编号及各来源使用条件。GIF 用于浏览，定量评测请读取科学数据。">Keep original UIDs, product identifiers, attribution and source-specific terms. GIFs illustrate the data. Use native arrays for computation.</span> <a data-nav href="./sources.html"><span data-zh="来源说明">Source notes</span> ↗</a> · <a href="./paper/DescentAtlas.bib" download>BibTeX ↓</a></p></details>
+</section>
+</main>
+<footer class="da-end da-width"><a data-nav href="./index.html">← DescentAtlas</a><a href="./downloads/SHA256SUMS" download><span data-zh="官网小包校验表">Website ZIP checksums</span></a><a href="#top"><span data-zh="回到顶部">Top</span> ↑</a></footer>
+</body></html>

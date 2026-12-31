@@ -106,7 +106,7 @@
     $('prev').setAttribute('aria-label',t('Previous page','上一页'));
     $('forward').setAttribute('aria-label',t('Next page','下一页'));
     for(const a of all('.home'))a.href='./index.html?lang='+(zh?'zh':'en');
-    for(const a of all('.sample-link'))a.href='./index.html?lang='+(zh?'zh':'en')+'#download';
+    for(const a of all('.sample-link'))a.href='./download.html?lang='+(zh?'zh':'en');
     options();
   }
   let frames=[],raw,sources,terrain,fields,hashes,matched=[],selected=null,ready=false,failed=false,busy=false;

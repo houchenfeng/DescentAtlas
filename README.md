@@ -1,5 +1,7 @@
 # DescentAtlas
 
+[Download and user guide](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en) · [Multi-sensor sample ZIP](downloads/DescentAtlas-Pilot-Sample.zip)
+
 **Depth and Pose for Lunar Descent, Mars Landings and Asteroid Approaches**
 
 [Project page](https://houchenfeng.github.io/DescentAtlas/) · [120 camera GIFs](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=en) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
@@ -28,7 +30,15 @@ The [full catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) 
 
 Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RDC frame 03240 on the homepage. Both keep a **1:1 horizontal-to-vertical scale**. Each of the [120 camera GIFs](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=en#gifs-en) keeps one descent, one stream, one mode, one resolution and one filter. Each stereo partner has its own depth. 114 retain every frame. The main cameras of Chang’e 3–6, Mars 2020 and Curiosity use ordered samples including both endpoints. Playback is retimed. Depth scales span the valid 1st to 99th percentiles per frame. See the [frame map](downloads/gif-frames.json).
 
-## Public downloads
+## Archive and selection guide
+
+**[Download and user guide](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en)** · [Complete inventory](downloads/DescentAtlas-archives.csv) · [Offline guide](downloads/Guide.en.md) · [Python reader](downloads/inspect_descent.py)
+
+Public access to the Beihang Drive archive is pending. The small website downloads are available now.
+
+The complete archive contains **130 ZIPs, 184.82 GB**. There are 119 main volumes, 10 Pilot ZIPs, one guide ZIP and 27 small files. Allow about 370 GB to keep both archives and extracted data. Start with [two SLIM volumes, 1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=slim#plan), [the Chang’e 6 descent, 13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&event=CE6#plan) or [all nine multi-sensor flights, 4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=pilot#plan). [All 68 descents](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en&p=events#plan) require 112 ZIPs. The complete release adds 17 other volumes and the guide ZIP. Keep original filenames and restore v1.0 and Pilot separately.
+
+## Direct website downloads
 
 | File | Contents | MB |
 | --- | --- | ---: |
@@ -38,8 +48,10 @@ Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RD
 | [Lunar simulation](downloads/DescentAtlas-Sim-L17b.zip) | Apollo 17 terrain, L17b port views 032–034, test split | 11.74 |
 | [Mars 2020](downloads/DescentAtlas-Real-M20.zip) | RDC 03240, RGB, reference depth, mask, calibration, pose and source ID | 6.29 |
 | [Mars simulation](downloads/DescentAtlas-Sim-MPHX.zip) | Phoenix terrain, MPHX port views 024–026, training split | 11.46 |
+| [Starter kit](downloads/DescentAtlas-StartHere.zip) | Receivers, manifests and bilingual guides | 5.26 |
+| [Multi-sensor sample](downloads/DescentAtlas-Pilot-Sample.zip) | Two lunar simulation instants with stereo, fisheye, rolling shutter, events and LiDAR | 17.90 |
 
-The public files include all metadata, the [event index](downloads/sequences.csv), evaluators and four samples with eight images and geometry. Building complete event folders requires the separate DescentAtlas research archive. Flight samples retain selected geometry fields. Verify each against its own manifest.
+For the new sample, run `python -m pip install numpy pillow` and `python inspect_descent.py CE6_replay --frame 1` inside `DescentAtlas-Pilot-Sample`. Frame zero has no preceding interval and an empty event packet. See the [main event index](downloads/sequences.csv) and [Pilot frame map](downloads/pilot-gif-frames.json).
 
 Keep [SHA256SUMS](downloads/SHA256SUMS) and [verify_downloads.py](downloads/verify_downloads.py) beside the ZIPs. Run `python verify_downloads.py` with Python 3.10+ to check the downloaded files. Extract each ZIP separately. In any sample folder containing `example.py`, run the following commands.
 

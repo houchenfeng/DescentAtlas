@@ -2,7 +2,7 @@
 
 Save this file beside SHA256SUMS and any of the original ZIP files.
 Run 'python verify_downloads.py' to check the archives present, or add
-'--all' to require all six. To check a different directory, pass its path.
+'--all' to require all eight. To check a different directory, pass its path.
 The script neither downloads nor extracts files. Use a trusted manifest.
 """
 import argparse
@@ -12,6 +12,8 @@ import re
 import sys
 
 ARCHIVES = (
+    "DescentAtlas-StartHere.zip",
+    "DescentAtlas-Pilot-Sample.zip",
     "DescentAtlas-v1.0-catalog.zip",
     "DescentAtlas-Real-CE6.zip",
     "DescentAtlas-Sim-L17b.zip",

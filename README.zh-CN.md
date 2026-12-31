@@ -1,5 +1,7 @@
 # DescentAtlas
 
+[下载与使用指南](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh) · [直接下载多传感器样例](downloads/DescentAtlas-Pilot-Sample.zip)
+
 **月球下降、火星着陆与小行星进近的影像、深度和相机位姿**
 
 [中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [主库 120 个 GIF](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
@@ -28,7 +30,15 @@
 
 首页可旋转查看嫦娥六号 0416 与火星 2020 RDC 03240 的三维地形，保持 **1:1 等比例**。主库的 [120 个 GIF](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=zh#gifs-zh) 按相机、模式、分辨率和波段分别生成，每个 GIF 只显示一次下降中的一路影像。左右目独立显示各自深度。114 条保留全部帧。嫦娥三至六号、火星 2020、好奇号的主镜头按序抽帧，覆盖各自首尾。播放节奏只用于预览，色标对应本帧有效光轴深度的第 1 至第 99 百分位。详见[动图取帧表](downloads/gif-frames.json)。
 
-## 公开下载
+## 完整库与选卷指南
+
+**[下载与使用指南](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh)** · [全部文件清单](downloads/DescentAtlas-archives.csv) · [离线说明](downloads/Guide.zh-CN.md) · [Python 读取脚本](downloads/inspect_descent.py)
+
+北航网盘整库外链待开放，网站小包已可直接下载。
+
+完整库共 **130 个 ZIP，184.82 GB**。含主库 119 卷、Pilot 10 卷和 1 个指南 ZIP，另有 27 个小文件。保留压缩包与解压结果约需 370 GB。先选 [SLIM 实拍两卷，1.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=slim#plan)、[嫦娥六号下降，13.32 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&event=CE6#plan) 或 [9 条多传感器仿真，4.06 GB](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=pilot#plan)。[选取所有 68 条下降](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh&p=events#plan)共 112 卷，另有 17 卷上下文或配套资料和 1 个指南卷属于完整库。请保留所有文件的原名，主库与 Pilot 分开还原。
+
+## 官网直接下载
 
 | 文件 | 内容 | MB |
 | --- | --- | ---: |
@@ -38,8 +48,10 @@
 | [月球仿真](downloads/DescentAtlas-Sim-L17b.zip) | 阿波罗 17 号着陆区地形，L17b 左目连续 032–034，测试集 | 11.74 |
 | [火星 2020 实拍](downloads/DescentAtlas-Real-M20.zip) | RDC 03240，RGB、参考深度、掩码、标定、位姿与原始产品号 | 6.29 |
 | [火星仿真](downloads/DescentAtlas-Sim-MPHX.zip) | 凤凰号着陆区地形，MPHX 左目连续 024–026，训练集 | 11.46 |
+| [接收工具包](downloads/DescentAtlas-StartHere.zip) | 接收脚本、清单与双语指南 | 5.26 |
+| [多传感器仿真样例](downloads/DescentAtlas-Pilot-Sample.zip) | 月面连续两个时刻，含双目、鱼眼、卷帘快门、事件流与激光点云 | 17.90 |
 
-公开内容包括全量元数据、[事件索引](downloads/sequences.csv)、评测工具及四组共八张带几何的样例。生成完整事件目录需要另备 DescentAtlas 科学库。实拍样例仅保留部分几何字段，请按样例清单校验。
+多传感器样例解压后，在 `DescentAtlas-Pilot-Sample` 目录执行 `python -m pip install numpy pillow` 和 `python inspect_descent.py CE6_replay --frame 1`。第 0 号记录没有前一时刻，事件包为空。主库[事件索引](downloads/sequences.csv)与 [Pilot 取帧表](downloads/pilot-gif-frames.json)分开。
 
 将 ZIP、[SHA256SUMS](downloads/SHA256SUMS) 与 [verify_downloads.py](downloads/verify_downloads.py) 放在同一目录。用 Python 3.10 或以上运行 `python verify_downloads.py` 校验已下载的包。分别解压后，在样例的 `example.py` 所在目录运行以下命令。
 

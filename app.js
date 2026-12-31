@@ -198,6 +198,10 @@ function language(){
  $('reset').title=tr('Reset view','恢复视角');$('reset').setAttribute('aria-label',$('reset').title);
  $('texture').title=tr('Switch relief and photo texture','切换起伏色彩和实拍纹理');$('texture').setAttribute('aria-label',$('texture').title);
  for(const a of all('a[href^="./sources.html"]'))a.href='./sources.html'+(zh?'?lang=zh':'?lang=en');
+ for(const a of all('[data-access]')){
+   const [base,hash]=a.dataset.access.split('#');
+   a.href='./'+base+(base.includes('?')?'&':'?')+'lang='+(zh?'zh':'en')+(hash?'#'+hash:'');
+ }
  for(const a of all('[data-catalogue]'))a.href=catalogue(a.dataset.catalogue);
  for(const a of all('[data-pilot]'))a.href='./simulation.html?lang='+(zh?'zh':'en');
  for(const a of all('[data-gifs]'))a.href='./gifs.html?'+(a.dataset.gifs==='all'?'':'group='+a.dataset.gifs+'&')+'lang='+(zh?'zh':'en');
