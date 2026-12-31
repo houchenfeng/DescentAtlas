@@ -38,6 +38,18 @@ article{background:white;border:1px solid var(--line);border-radius:10px;overflo
 .explain h3{color:var(--ink);margin:0 0 6px}.foot{font-size:13px;padding:16px 0 25px;border-top:1px solid var(--line)}
 @media(max-width:1030px){.hero{display:block;padding-top:30px}.hero p{margin-top:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.right{font-size:14px}}
 @media(max-width:694px){nav{padding-block:13px;gap:8px}.right{gap:10px}.right button{padding-left:10px}.cards,.explain{grid-template-columns:minmax(0,1fr)}.hero p{font-size:14px}.tabs button{padding:8px 11px}.tabs{gap:5px}.headerline{gap:10px}h2{font-size:21px}.hero{padding-block:24px 20px}.right a{font-size:13px}nav .brand{font-size:21px}.contain{width:92%}}
+
+.chooser{display:flex;padding:0 13px 12px;gap:6px;align-items:stretch}
+.chooser select,.chooser .next{border:1px solid #abc3b8;color:var(--green);border-radius:6px;background:#fff;cursor:pointer;padding:7px 9px;font:650 13px/1.4 system-ui,"Microsoft YaHei",sans-serif;min-height:38px}
+.chooser select{flex:1 1 0;width:0;min-width:0;text-overflow:ellipsis}
+.chooser .next{white-space:nowrap;font-family:Consolas,monospace}
+.chooser .next:hover{background:#e8f0eb}
+.chooser select:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+.preview{aspect-ratio:704/382;align-items:center;overflow:hidden}
+.preview img{max-height:100%;object-fit:scale-down}
+.hint{color:var(--sub);font-size:13px;line-height:1.5;padding:0 14px 13px}
+article{scroll-margin-top:18px}.foot a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:391px){.controls{gap:7px;padding-inline:10px}.controls .play{padding:7px 9px}.controls a,.chooser select{font-size:12px}.right{font-size:13px}}
 </style></head>
 <body id="top">
 <header><nav class="contain"><a class="brand" id="home" href="./index.html"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M3 23 22 33 41 23M3 30 22 40 41 30M3 16 14 10 Q22 20 30 10 L41 16 22 26Z" stroke="#153437" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="6" r="4.8" fill="#bc582c"/></svg>DescentAtlas</a><div class="right"><a href="./gifs.html" id="back"></a><button id="lang">中文</button></div></nav></header>
@@ -47,44 +59,94 @@ article{background:white;border:1px solid var(--line);border-radius:10px;overflo
 <div class="explain"><div><h3 id="what"></h3><p id="bodytext"></p></div><div><h3 id="limits"></h3><p id="limittext"></p></div></div>
 <p class="sub" style="padding:0 0 20px"><span id="credits"></span> <a href="https://doi.org/10.5281/zenodo.14934337">Zhao et al. · Map1</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://doi.org/10.5066/P9REJ9JN">USGS · HiRISE</a>, <a href="https://doi.org/10.17189/ccya-fk09">NASA/JPL-Caltech · RDC</a>, <a href="https://astrogeology.usgs.gov/search/map/bennu-osiris-rex-ocams-photometric-mosaics-25cm">USGS · OCAMS</a>, <a href="https://science.nasa.gov/svs/osiris-rex-post-tag-briefing/">NASA/Goddard/University of Arizona · OSIRIS-REx</a>.</p>
 </main>
-<footer class="contain foot"><span id="legend"></span><a href="#top" id="up"></a></footer>
+<footer class="contain foot"><span id="legend"></span><a href="./downloads/pilot-gif-frames.json" id="maplink"></a><a href="#top" id="up"></a></footer>
 <script>
 'use strict';
-const pilot=[{"id":"CE6_replay","flight":"replay","start":20.528810907616144,"end":5.784557079840373,"dur":10.0,"timed":false,"samples":22},{"id":"CE6_vertical","flight":"vertical","start":15.0,"end":3.8,"dur":11.0,"timed":false,"samples":22},{"id":"CE6_divert","flight":"divert","start":14.93723468783819,"end":3.8,"dur":11.0,"timed":false,"samples":22},{"id":"M20_replay","flight":"replay","start":600.634509833601,"end":69.87091064529312,"dur":14.775751,"timed":true,"samples":22},{"id":"M20_vertical","flight":"vertical","start":475.0,"end":62.0,"dur":16.0,"timed":false,"samples":22},{"id":"M20_divert","flight":"divert","start":473.7886820719988,"end":62.0,"dur":16.0,"timed":false,"samples":22},{"id":"OREX_replay","flight":"replay","start":15.25316949675383,"end":3.5632244210994726,"dur":115.0,"timed":false,"samples":22},{"id":"OREX_vertical","flight":"vertical","start":11.999999999999998,"end":3.3,"dur":105.0,"timed":false,"samples":22},{"id":"OREX_divert","flight":"divert","start":11.886706635497331,"end":3.3,"dur":105.0,"timed":false,"samples":22}],local=false;
+const pilot=[{"id":"CE6_replay","flight":"replay","start":20.528810907616144,"end":5.784557079840373,"dur":10.0,"timed":false,"views":{"mono":{"id":"CE6_replay__mono","source_width":588,"source_height":432,"width":704,"height":382,"bytes":10017364,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/preview.gif","poster":"assets/pilot/CE6_replay/poster.png"},"left":{"id":"CE6_replay__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":10191615,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/left.gif","poster":"assets/pilot/CE6_replay/left.png"},"right":{"id":"CE6_replay__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":10200885,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/right.gif","poster":"assets/pilot/CE6_replay/right.png"},"fisheye":{"id":"CE6_replay__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":7632954,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/fisheye.gif","poster":"assets/pilot/CE6_replay/fisheye.png"},"action":{"id":"CE6_replay__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":7319683,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/action.gif","poster":"assets/pilot/CE6_replay/action.png"},"events":{"id":"CE6_replay__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":2769145,"frames":72,"shown":72,"gif":"assets/pilot/CE6_replay/events.gif","poster":"assets/pilot/CE6_replay/events.png"}}},{"id":"CE6_vertical","flight":"vertical","start":15.0,"end":3.8,"dur":11.0,"timed":false,"views":{"mono":{"id":"CE6_vertical__mono","source_width":588,"source_height":432,"width":704,"height":382,"bytes":9792203,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/preview.gif","poster":"assets/pilot/CE6_vertical/poster.png"},"left":{"id":"CE6_vertical__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":9932209,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/left.gif","poster":"assets/pilot/CE6_vertical/left.png"},"right":{"id":"CE6_vertical__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":9913074,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/right.gif","poster":"assets/pilot/CE6_vertical/right.png"},"fisheye":{"id":"CE6_vertical__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":7736495,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/fisheye.gif","poster":"assets/pilot/CE6_vertical/fisheye.png"},"action":{"id":"CE6_vertical__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":7927174,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/action.gif","poster":"assets/pilot/CE6_vertical/action.png"},"events":{"id":"CE6_vertical__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":2693458,"frames":72,"shown":72,"gif":"assets/pilot/CE6_vertical/events.gif","poster":"assets/pilot/CE6_vertical/events.png"}}},{"id":"CE6_divert","flight":"divert","start":14.93723468783819,"end":3.8,"dur":11.0,"timed":false,"views":{"mono":{"id":"CE6_divert__mono","source_width":588,"source_height":432,"width":704,"height":382,"bytes":7700484,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/preview.gif","poster":"assets/pilot/CE6_divert/poster.png"},"left":{"id":"CE6_divert__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":7803365,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/left.gif","poster":"assets/pilot/CE6_divert/left.png"},"right":{"id":"CE6_divert__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":7792649,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/right.gif","poster":"assets/pilot/CE6_divert/right.png"},"fisheye":{"id":"CE6_divert__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":6355564,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/fisheye.gif","poster":"assets/pilot/CE6_divert/fisheye.png"},"action":{"id":"CE6_divert__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":6387241,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/action.gif","poster":"assets/pilot/CE6_divert/action.png"},"events":{"id":"CE6_divert__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":2059575,"frames":72,"shown":72,"gif":"assets/pilot/CE6_divert/events.gif","poster":"assets/pilot/CE6_divert/events.png"}}},{"id":"M20_replay","flight":"replay","start":600.634509833601,"end":69.87091064529312,"dur":14.775751,"timed":true,"views":{"mono":{"id":"M20_replay__mono","source_width":640,"source_height":512,"width":704,"height":382,"bytes":4468480,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/preview.gif","poster":"assets/pilot/M20_replay/poster.png"},"left":{"id":"M20_replay__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4525588,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/left.gif","poster":"assets/pilot/M20_replay/left.png"},"right":{"id":"M20_replay__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4524103,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/right.gif","poster":"assets/pilot/M20_replay/right.png"},"fisheye":{"id":"M20_replay__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":3932409,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/fisheye.gif","poster":"assets/pilot/M20_replay/fisheye.png"},"action":{"id":"M20_replay__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":3673487,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/action.gif","poster":"assets/pilot/M20_replay/action.png"},"events":{"id":"M20_replay__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1292697,"frames":72,"shown":72,"gif":"assets/pilot/M20_replay/events.gif","poster":"assets/pilot/M20_replay/events.png"}}},{"id":"M20_vertical","flight":"vertical","start":475.0,"end":62.0,"dur":16.0,"timed":false,"views":{"mono":{"id":"M20_vertical__mono","source_width":640,"source_height":512,"width":704,"height":382,"bytes":4237196,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/preview.gif","poster":"assets/pilot/M20_vertical/poster.png"},"left":{"id":"M20_vertical__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4924739,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/left.gif","poster":"assets/pilot/M20_vertical/left.png"},"right":{"id":"M20_vertical__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4925947,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/right.gif","poster":"assets/pilot/M20_vertical/right.png"},"fisheye":{"id":"M20_vertical__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":4827003,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/fisheye.gif","poster":"assets/pilot/M20_vertical/fisheye.png"},"action":{"id":"M20_vertical__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":4548073,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/action.gif","poster":"assets/pilot/M20_vertical/action.png"},"events":{"id":"M20_vertical__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1574582,"frames":72,"shown":72,"gif":"assets/pilot/M20_vertical/events.gif","poster":"assets/pilot/M20_vertical/events.png"}}},{"id":"M20_divert","flight":"divert","start":473.7886820719988,"end":62.0,"dur":16.0,"timed":false,"views":{"mono":{"id":"M20_divert__mono","source_width":640,"source_height":512,"width":704,"height":382,"bytes":3900098,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/preview.gif","poster":"assets/pilot/M20_divert/poster.png"},"left":{"id":"M20_divert__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4190901,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/left.gif","poster":"assets/pilot/M20_divert/left.png"},"right":{"id":"M20_divert__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":4190284,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/right.gif","poster":"assets/pilot/M20_divert/right.png"},"fisheye":{"id":"M20_divert__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":3800382,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/fisheye.gif","poster":"assets/pilot/M20_divert/fisheye.png"},"action":{"id":"M20_divert__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":3713851,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/action.gif","poster":"assets/pilot/M20_divert/action.png"},"events":{"id":"M20_divert__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1147972,"frames":72,"shown":72,"gif":"assets/pilot/M20_divert/events.gif","poster":"assets/pilot/M20_divert/events.png"}}},{"id":"OREX_replay","flight":"replay","start":15.25316949675383,"end":3.5632244210994726,"dur":115.0,"timed":false,"views":{"mono":{"id":"OREX_replay__mono","source_width":512,"source_height":512,"width":704,"height":382,"bytes":4326346,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/preview.gif","poster":"assets/pilot/OREX_replay/poster.png"},"left":{"id":"OREX_replay__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6609810,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/left.gif","poster":"assets/pilot/OREX_replay/left.png"},"right":{"id":"OREX_replay__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6623287,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/right.gif","poster":"assets/pilot/OREX_replay/right.png"},"fisheye":{"id":"OREX_replay__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":6482454,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/fisheye.gif","poster":"assets/pilot/OREX_replay/fisheye.png"},"action":{"id":"OREX_replay__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":5979557,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/action.gif","poster":"assets/pilot/OREX_replay/action.png"},"events":{"id":"OREX_replay__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1881169,"frames":72,"shown":72,"gif":"assets/pilot/OREX_replay/events.gif","poster":"assets/pilot/OREX_replay/events.png"}}},{"id":"OREX_vertical","flight":"vertical","start":11.999999999999998,"end":3.3,"dur":105.0,"timed":false,"views":{"mono":{"id":"OREX_vertical__mono","source_width":512,"source_height":512,"width":704,"height":382,"bytes":4572124,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/preview.gif","poster":"assets/pilot/OREX_vertical/poster.png"},"left":{"id":"OREX_vertical__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6514247,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/left.gif","poster":"assets/pilot/OREX_vertical/left.png"},"right":{"id":"OREX_vertical__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6517214,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/right.gif","poster":"assets/pilot/OREX_vertical/right.png"},"fisheye":{"id":"OREX_vertical__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":6117276,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/fisheye.gif","poster":"assets/pilot/OREX_vertical/fisheye.png"},"action":{"id":"OREX_vertical__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":5606269,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/action.gif","poster":"assets/pilot/OREX_vertical/action.png"},"events":{"id":"OREX_vertical__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1755962,"frames":72,"shown":72,"gif":"assets/pilot/OREX_vertical/events.gif","poster":"assets/pilot/OREX_vertical/events.png"}}},{"id":"OREX_divert","flight":"divert","start":11.886706635497331,"end":3.3,"dur":105.0,"timed":false,"views":{"mono":{"id":"OREX_divert__mono","source_width":512,"source_height":512,"width":704,"height":382,"bytes":4130837,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/preview.gif","poster":"assets/pilot/OREX_divert/poster.png"},"left":{"id":"OREX_divert__left","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6453121,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/left.gif","poster":"assets/pilot/OREX_divert/left.png"},"right":{"id":"OREX_divert__right","source_width":480,"source_height":360,"width":704,"height":382,"bytes":6469744,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/right.gif","poster":"assets/pilot/OREX_divert/right.png"},"fisheye":{"id":"OREX_divert__fisheye","source_width":448,"source_height":448,"width":704,"height":382,"bytes":6164679,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/fisheye.gif","poster":"assets/pilot/OREX_divert/fisheye.png"},"action":{"id":"OREX_divert__action","source_width":640,"source_height":360,"width":704,"height":382,"bytes":5685980,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/action.gif","poster":"assets/pilot/OREX_divert/action.png"},"events":{"id":"OREX_divert__events","source_width":192,"source_height":144,"width":704,"height":382,"bytes":1786073,"frames":72,"shown":72,"gif":"assets/pilot/OREX_divert/events.gif","poster":"assets/pilot/OREX_divert/events.png"}}}],local=false;
 const $=x=>document.getElementById(x),params=new URLSearchParams(location.search),f=(n)=>Number(n).toFixed(1);
 const sites={CE6:['Moon','月球','Chang’e 6','嫦娥六号','3 cm','https://doi.org/10.5281/zenodo.14934337'],M20:['Mars','火星','Perseverance','毅力号','1 m','https://doi.org/10.5066/P9REJ9JN'],OREX:['Bennu','贝努','OSIRIS-REx','OSIRIS-REx','5 cm','https://naif.jpl.nasa.gov/pub/naif/pds/pds4/orex/orex_spice/spice_kernels/dsk/bennu_l_00050mm_alt_dtm_5595n04217_v021.xml']};
 let zh=params.get('lang')==='zh'||local,group=Object.hasOwn(sites,params.get('body'))?params.get('body'):'all',player;
 const tr=(en,cn)=>zh?cn:en,set=(id,en,cn)=>$(id).textContent=tr(en,cn),el=(tag,c,t)=>{const e=document.createElement(tag);if(c)e.className=c;if(t)e.textContent=t;return e};
-function stop(){if(player){player.im.src=player.poster;player.btn.textContent=tr('▶ Play GIF','▶ 播放');player.btn.setAttribute('aria-pressed','false');player.imgbtn.setAttribute('aria-pressed','false');player=null}}
+const cams={mono:['Monocular','单目'],left:['Stereo · left','双目 · 左目'],right:['Stereo · right','双目 · 右目'],fisheye:['Fisheye','鱼眼'],action:['Action · rolling shutter','运动相机 · 卷帘快门'],events:['Event camera','事件相机']};
+const camKeys=Object.keys(cams);
+const tracks=new Map(pilot.map(r=>[r.id,'mono']));
+let chosen=pilot.find(r=>r.id===params.get('event'))?.id;
+if(chosen){
+ const request=(params.get('view')||'').replace(chosen+'__','');
+ if(camKeys.includes(request))tracks.set(chosen,request);
+ if(group!=='all'&&!chosen.startsWith(group+'_'))group=chosen.split('_')[0];
+}
+if(!params.has('lang'))try{zh=localStorage.getItem('descentatlas-lang')==='zh'}catch{}
+const asset=p=>'./'+p+(location.protocol.startsWith('http')?'?v=20261231a':'');
+function saveState(){
+ const u=new URL(location.href);
+ u.searchParams.set('lang',zh?'zh':'en');
+ if(group!=='all')u.searchParams.set('body',group);else u.searchParams.delete('body');
+ if(chosen&&(group==='all'||chosen.startsWith(group+'_'))){
+   u.searchParams.set('event',chosen);u.searchParams.set('view',tracks.get(chosen));u.hash='';
+ }else {u.searchParams.delete('event');u.searchParams.delete('view')}
+ try{history.replaceState(null,'',u.href)}catch{}
+}
+function stop(){if(player){const last=player;player=null;last(false)}}
 function makeCard(r){
- const card=el('article'),row=el('div','row'),controls=el('div','controls'),im=new Image(),imgbtn=el('button','preview'),btn=el('button','play',tr('▶ Play GIF','▶ 播放'));
- const path=local?'./Sequences/'+r.id+'/':'./assets/pilot/'+r.id+'/',poster=path+'poster.png',gif=path+'preview.gif';
+ const card=el('article'),row=el('div','row'),controls=el('div','controls'),imgbtn=el('button','preview'),btn=el('button','play');
+ const pick=el('select','camera'),next=el('button','next'),chooser=el('div','chooser');
  const kind=({replay:tr('Pose replay','轨迹回放'),vertical:tr('Vertical descent','垂直下降'),divert:tr('Lateral divert','侧向机动')})[r.flight];
  const title=sites[r.id.split('_')[0]][zh?1:0]+' · '+kind;
+ card.dataset.event=r.id;
  row.append(el('h3','',kind),el('span','',f(r.start)+' → '+f(r.end)+' m'));
- im.src=poster;im.loading='lazy';im.width=704;im.height=382;im.alt=title+tr(' · image and optical depth',' · 图像与光轴深度');imgbtn.setAttribute('aria-label',title+' GIF');
- imgbtn.append(im);btn.setAttribute('aria-pressed','false');imgbtn.setAttribute('aria-pressed','false');
- imgbtn.onclick=btn.onclick=()=>{const playing=player?.btn===btn;stop();if(playing)return;player={btn,imgbtn,poster,im};im.src=gif;btn.textContent=tr('■ Still','■ 静帧');btn.setAttribute('aria-pressed','true');imgbtn.setAttribute('aria-pressed','true')};
- let full=el('a','',local?tr('Sensors ↗','查看传感器 ↗'):tr('Full view ↗','完整画幅 ↗'));full.href=local?'./index.html?id='+r.id:gif;
- let dl=el('a','','GIF ↓');dl.href=gif;dl.download=r.id+'.gif';
+ pick.setAttribute('aria-label',title+tr(' · Camera',' · 相机'));
+ for(const name of camKeys){
+   const v=r.views[name];
+   pick.add(new Option(cams[name][zh?1:0]+' · '+v.source_width+' × '+v.source_height,name));
+ }
+ pick.value=tracks.get(r.id);
+ next.setAttribute('aria-label',tr('Next camera','下一路相机')+' · '+title);
+ chooser.append(pick,next);
+ const full=el('a','',tr('Full view ↗','查看原幅 ↗')),dl=el('a','','GIF ↓');
+ const note=el('div','stat'),hint=el('div','hint');
  controls.append(btn,full,dl);
- const note=el('div','stat',r.samples+' / 72 '+tr('samples','时刻')+' · '+f(r.dur)+' s · '+(r.timed?tr('RDC time','仪器时标'):tr('Simulated time','模拟时标')));
- card.append(row,imgbtn,controls,note);return card
+ function draw(playing){
+   const name=pick.value,v=r.views[name],im=new Image(),cam=cams[name][zh?1:0];
+   card.dataset.view=name;
+   im.loading=playing?'eager':'lazy';im.decoding='async';im.width=v.width;im.height=v.height;
+   im.alt=[title,cam,name==='events'?tr('Events and end-of-interval depth','事件与区间终点深度'):tr('Image and optical depth','图像与光轴深度')].join(' · ');
+   next.textContent=(camKeys.indexOf(name)+1)+' / '+camKeys.length+' →';
+   imgbtn.setAttribute('aria-label',title+' · '+cam+' GIF');
+   btn.textContent=playing?tr('■ Still','■ 静帧'):tr('▶ Play GIF','▶ 播放');
+   for(const b of [btn,imgbtn])b.setAttribute('aria-pressed',String(playing));
+   btn.setAttribute('aria-label',[btn.textContent,title,cam].join(' · '));
+   full.href=dl.href=asset(v.gif);dl.download=v.id+'.gif';
+   dl.textContent=(v.bytes/1e6).toFixed(1)+' MB ↓';
+   dl.setAttribute('aria-label',[tr('Download GIF','下载 GIF'),title,cam].join(' · '));
+   full.setAttribute('aria-label',[full.textContent,title,cam].join(' · '));
+   note.textContent=v.shown+' / '+v.frames+' '+tr('instants','时刻')+' · '+f(r.dur)+' s · '+(r.timed?tr('RDC time','仪器时标'):tr('Simulated time','模拟时标'));
+   hint.hidden=name!=='events';
+   hint.textContent=tr('Orange marks a brighter pixel and teal a darker one. The last event at each pixel wins. The initial interval is empty. Depth is at the interval end.','橙色表示变亮，青色表示变暗。每个像素只显示本区间最后一次触发。首帧无事件，深度取区间终点。');
+   im.onerror=()=>{if(im!==imgbtn.firstChild)return;if(player===draw)stop();hint.hidden=false;hint.textContent=tr('Unable to load preview. Retry or open the GIF.','预览加载失败，请重试或打开原幅 GIF。')};
+   imgbtn.replaceChildren(im);im.src=asset(playing?v.gif:v.poster);
+ }
+ function select(){
+   stop();tracks.set(r.id,pick.value);chosen=r.id;saveState();draw(false);
+ }
+ pick.onchange=select;next.onclick=()=>{pick.selectedIndex=(pick.selectedIndex+1)%camKeys.length;select()};
+ imgbtn.onclick=btn.onclick=()=>{const playing=player===draw;stop();if(playing)return;player=draw;chosen=r.id;saveState();draw(true)};
+ draw(false);card.append(row,chooser,imgbtn,controls,note,hint);return card
 }
 function build(){
  stop();document.documentElement.lang=zh?'zh-CN':'en';const lang=zh?'zh':'en';
  $('home').href='./index.html?lang='+lang;$('back').href=(local?'./index.html':'./gifs.html')+'?lang='+lang;
- set('back',local?'Sensor viewer':'59 GIFs · v1.0',local?'查看传感器':'原库 59 个 GIF');set('lang','中文','EN');
- set('over','SIMULATION PILOT   /   09 TRAJECTORIES','多传感器仿真试验  /  09 条航迹');
+ set('back',local?'Sensor viewer':'120 GIFs · v1.0',local?'查看传感器':'主库 120 个 GIF');set('lang','中文','EN');
+ set('over','SIMULATION PILOT   /   9 FLIGHTS · 54 GIFs','多传感器仿真试验  /  9 条航迹 · 54 个 GIF');
  set('title','Three sites, nine descents','三处真实地形，九条下降航迹');document.title=$('title').textContent+' · DescentAtlas';
- set('intro','Each site has a replay of registered camera poses, a vertical approach and a lateral divert. Each GIF pairs the full simulated camera view with optical depth. These pilot sequences are separate from the 59 descents in v1.0.','每处地形各有一条配准轨迹回放、一条垂直下降和一条侧向机动。动图左侧为仿真相机全幅，右侧为同一时刻的光轴深度。试验序列单列，未计入 v1.0 的 59 条。');
+ set('intro','Each site has a replay of registered camera poses, a vertical approach and a lateral divert. Choose one of six cameras for each trajectory. Each GIF keeps that view and its own depth for all 72 instants. These pilot sequences are separate from the 59 descents in v1.0.','每处地形各有一条配准轨迹回放、一条垂直下降和一条侧向机动。每条航迹可选 6 路相机，各自的 GIF 保留全部 72 个时刻，右侧显示本路光轴深度。试验序列单列，未计入 v1.0 的 59 条。');
  set('scale','Height above ground · metres','各卡片标注起止离地高度，单位为米');
  set('what','What changes between flights?','相机和光照如何变化？');
  set('bodytext','The virtual rig includes a mission-calibrated monocular view, rectified stereo, an equidistant fisheye, a rolling-shutter action camera, a flash lidar and a simulated event sensor. Only the mission Sun direction is shown here. Low and cross light reuse the same geometry.','单目复用任务内参。双目、鱼眼、卷帘快门运动相机、闪光激光雷达和事件相机均为虚拟传感器。动图使用任务太阳方向。另两种光照复用相同的轨迹与几何。');
  set('limits','Reading the colours','怎样读深度色标？');
- set('limittext','Purple is nearer, yellow is farther. Each frame shows its own metric scale. Depth describes the simulated terrain. Dust, the spacecraft and sampling hardware are omitted. The renders are not independent measurements of flight depth.','近紫远黄，每帧的刻度以米标注，范围随当前画面变化。深度对应仿真地表。机体、采样器和扬尘未建模。仿真结果不能当作实拍的独立测距真值。');
+ set('limittext','Purple is nearer, yellow is farther. Each metric scale runs from the 0.3rd to the 99.7th percentile of valid depth in that frame. Depth describes the simulated terrain. Dust, the spacecraft and sampling hardware are omitted. The renders are not independent measurements of flight depth.','近紫远黄，刻度单位为米，范围取当前帧有效深度的第 0.3 至第 99.7 百分位。深度对应仿真地表。机体、采样器和扬尘未建模。仿真结果不能当作实拍的独立测距真值。');
  set('credits','Lunar science data provided by CNSA and SASTIND. Sources for local registration, terrain resampling and synthetic views include','月球科学数据由中国国家航天局、国家国防科技工业局提供。局部配准、地形重采样及着色使用以下来源。');
- set('legend','22 ordered samples per GIF · illustrative playback speed','每条动图按序抽取 22 个时刻，播放速度仅用于预览');set('up','Back to top ↑','回到顶部 ↑');
+ set('maplink','GIF frame map ↗','动图取帧表 ↗');set('legend','72 instants per GIF · illustrative playback speed','每条动图保留全部 72 个时刻，播放速度仅用于预览');set('up','Back to top ↑','回到顶部 ↑');
  $('tabs').replaceChildren();$('tabs').setAttribute('aria-label',tr('Target body','目标天体'));$('main').replaceChildren();
  for(const key of ['all',...Object.keys(sites)]){
   const button=el('button','',key==='all'?tr('All 9','全部 9'):sites[key][zh?1:0]+' 3');button.dataset.body=key;
@@ -100,6 +162,11 @@ function build(){
   sec.append(head,cards,ex);$('main').append(sec)
  }
 }
-function change(){if(location.protocol.startsWith('http')){const u=new URL(location.href);u.searchParams.set('lang',zh?'zh':'en');u.searchParams.set('body',group);history.replaceState(null,'',u)}build()}
-$('lang').onclick=()=>{zh=!zh;change()};build()
+function change(){saveState();build()}
+$('lang').onclick=()=>{zh=!zh;try{localStorage.setItem('descentatlas-lang',zh?'zh':'en')}catch{}change()};
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+build();
+if(chosen&&!location.hash)requestAnimationFrame(()=>document.querySelector('article[data-event="'+chosen+'"]')?.scrollIntoView({block:'center',behavior:'instant'}));
 </script></body></html>

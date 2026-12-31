@@ -13,8 +13,8 @@
  const key=Object.fromEntries(bank.keys.map((k,i)=>[k,i]));
  const map=new Map(events.map(e=>[e.id,e]));
  const get=(k,i)=>Object.fromEntries(bank.keys.map((p,j)=>[p,bank.records[k][i][j]]));
- const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let playing=!motion.matches, group=opts.get('body')||'', picked=opts.get('event')||'', stream=opts.get('stream')||'';
+ const preview=window.createAtlasPreview(id=>{preview.render(current,zh,id);params()});
+ let group=opts.get('body')||'', picked=opts.get('event')||'', stream=opts.get('stream')||'';
  let frames=[],view=[],selected=0,chart=null,current=null, matches=[], query=opts.get('q')||'';
  const cv=document.createElement('canvas');$('curve').append(cv);
  let preferred=opts.get('frame'),legacy=opts.get('clip'),uid=opts.get('uid'), warning='';
@@ -45,7 +45,7 @@
  function params(){
    if(!location.protocol.startsWith('http'))return;
    const u=new URL(location.href);u.search='';
-   for(const [p,v] of Object.entries({event:picked,frame:view[selected]?.frame_idx||'',stream,body:group,mission:$('mission').value,gate:$('gate').value,q:$('search').value.trim(),lang:lang()}))if(v!=='')u.searchParams.set(p,v);
+   for(const [p,v] of Object.entries({event:picked,view:preview.id||'',frame:view[selected]?.frame_idx??'',stream,body:group,mission:$('mission').value,gate:$('gate').value,q:$('search').value.trim(),lang:lang()}))if(v!=='')u.searchParams.set(p,v);
    try{history.replaceState(null,'',u)}catch{}
  }
  function message(msg){
@@ -75,7 +75,7 @@
    all('#scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.body===group)));
    $('count').textContent=fmt(matches.length)+tr(' descents · ',' 条序列 · ')+fmt(matches.reduce((n,e)=>n+e.frames,0))+tr(' images',' 幅');
    $('matches').replaceChildren();
-   if(!matches.length)return;
+   if(!matches.length){preview.stop();return}
    for(const e of matches){
      const b=document.createElement('button');b.type='button';b.dataset.event=e.id;
      const big=document.createElement('strong'),small=document.createElement('small'),qty=document.createElement('em');
@@ -91,23 +91,13 @@
    }
    open(target.id,target.id===prefer||search?idx:0,keep);
  }
- function play(){
-   if(!current)return;
-   const src='./assets/clips/'+current.id+(playing?'.gif':'.png');
-   if($('anim').getAttribute('src')!==src)$('anim').src=src;
-   $('play').textContent=playing?tr('Show still','查看静帧'):tr('Play GIF','播放动图');
- }
- function movie(e){
-   const stereo=e.layout==='stereo_left_depth',solo=e.layout==='photo_only';
-   $('anim').width=e.width;$('anim').height=e.height;$('anim').alt=name(e)+' · '+tr('Descent preview','下降动图');
-   $('savegif').href='./'+e.gif;$('savegif').textContent='GIF · '+(e.bytes/1e6).toFixed(1)+' MB ↓';
-   $('gif-count').textContent=(e.shown===e.frames?tr('All ','全部 ')+e.shown:fmt(e.shown)+' / '+fmt(stereo?e.clock_groups:e.frames))+(stereo?tr(' instants',' 个时刻'):tr(' frames',' 帧'));
-   const detail=solo?tr('Full image only. No depth reference is available.','仅全幅影像预览，无深度参考。'):stereo?tr('Synchronized left and right images, then left-view depth.','从左到右为同一时刻的左目、右目影像和左目深度。'):tr('Full image at left, optical-axis depth at right.','左侧为全幅影像，右侧为光轴深度。');
-   const scale=solo?'':tr(' Grey is missing depth. Framewise scale from the 1st to 99th percentiles, in metres.','灰色表示无效，色标按各帧有效值第 1 至 99 百分位显示，单位米。');
-   $('movie-note').textContent=detail+scale+tr(' The GIF is retimed and plays independently of the frame inspector.','动图调整了播放节奏，独立于下方的逐帧检索。');
-   play();
- }
  function open(k,idx,keep){
+   // Explicit camera links take precedence. A catalogue frame selects its own optical stream once.
+   const incoming=map.get(k);
+   const fromFrame=!current&&(opts.has('frame')||uid||legacy)&&idx!=null;
+   const frameView=fromFrame?incoming.views?.[incoming.view_index?.[Number(idx)]]?.id:undefined;
+   const streamView=!current&&stream?incoming.views?.find(v=>v.stream_id===stream)?.id:undefined;
+   const initialView=current?undefined:opts.get('view')||frameView||streamView;
    picked=k;current=map.get(k);const e=current;
    if(!keep||!e.channels.includes(stream))stream='';
    $('matches').querySelectorAll('button').forEach(b=>{
@@ -120,11 +110,11 @@
    frames=bank.records[k].map((a,i)=>({frame_idx:i,...get(k,i)}));
    $('context').textContent=world(e)+' / '+(e.domain==='sim'?tr('Simulation','仿真'):tr('Flight','实拍'))+' / '+k;
    $('clip-name').textContent=name(e);
-   $('spec').textContent=fmt(e.frames)+tr(' images',' 幅影像')+'  ·  '+fmt(e.paired_frames)+tr(' paired',' 幅配对')+'  ·  '+fmt(e.score_frames)+tr(' default evaluation',' 幅默认可评测');
+   $('spec').textContent=tr('Full descent · ','完整序列 · ')+fmt(e.frames)+tr(' images',' 幅影像')+'  ·  '+fmt(e.paired_frames)+tr(' paired',' 幅配对')+'  ·  '+fmt(e.score_frames)+tr(' default evaluation',' 幅默认可评测');
    $('stream').replaceChildren(new Option(tr('All camera streams','全部相机流'),''));
    for(const s of e.channels)$('stream').append(new Option(s,s));
    $('stream').value=stream;$('stream').hidden=e.streams===1;
-   movie(e);
+   preview.render(e,zh,initialView);
    const info=e.time_gate==='order_only'?tr('Follow frame order only. Timing labels cannot determine velocity.','只采用帧序，时标不能用于计算速度。'):tr('Use positive intervals within a camera stream.','只在同一相机流内使用有效的正时间间隔。');
    const cue=({CE4:tr(' In a shared second, the order across the two modes is unknown.','同一秒内两种模式的实际先后未知。'),CE6:tr(' Both LCAM modes use the same joint_order.','两种 LCAM 模式按 joint_order 合并。'),CE5:tr(' Both modes use the release table order.','两种模式按联合记录表顺序合并。'),M20:tr(' LCAM and RDC have different projection models.','LCAM 和 RDC 的投影模型不同。'),BG1:tr(' All six camera streams share this descent.','六路相机记录同一次下降。')})[e.id]||'';
    $('gate-note').textContent=info+cue+tr(' The horizontal axis is the event frame number. Optical Z may change with viewing direction.','横轴为本次下降内的帧号。观察方向变化也会改变光轴深度。');
@@ -252,8 +242,6 @@
  optionMenus();translate();filter(picked,preferred,true);
  $('stream').onchange=()=>{const idx=view[selected].frame_idx;stream=$('stream').value;applyStream(idx)};
  $('slider').oninput=()=>seek(Number($('slider').value));$('previous').onclick=()=>seek(selected-1);$('next').onclick=()=>seek(selected+1);
- $('play').onclick=()=>{playing=!playing;play()};
- motion.addEventListener?.('change',e=>{playing=!e.matches;play()});
  all('#scope button').forEach(b=>b.onclick=()=>{warning='';group=b.dataset.body;$('mission').value='';$('gate').value='';$('search').value='';filter(group==='Moon'||!group?'CE6':'',0)});
  $('clear').onclick=reset;
  for(const id of ['mission','gate','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{warning='';filter('',0)});

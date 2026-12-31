@@ -5,8 +5,8 @@
  <title>Descent sequences · DescentAtlas</title>
  <meta name="description" content="Follow 59 descents and their GIF previews from the Moon, Mars, asteroids and simulated descents. Inspect median depth, timestamps and original frame identifiers.">
  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
- <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./sequences.css">
- <script defer src="./assets/films.js"></script><script defer src="./assets/tracks.js"></script><script defer src="./sequences.js"></script>
+ <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./sequences.css?v=20261231a">
+ <script defer src="./assets/films.js?v=20261231a"></script><script defer src="./assets/tracks.js"></script><script defer src="./movies.js?v=20261231a"></script><script defer src="./sequences.js?v=20261231a"></script>
 <style>
 .top-in #gif-gallery{display:inline-flex;align-items:center;padding:8px 12px;font-size:13px;white-space:nowrap;color:white;background:var(--teal);border-radius:7px;font-weight:720;margin-left:auto}
 .top-in #gif-gallery:hover{background:var(--ink)}.top .top-in #catalogue{margin-left:0}
@@ -26,11 +26,11 @@
 </div></header>
 <main class="wrap">
  <div class="title-line">
-  <div><p class="eyebrow"><span class="tick"></span><span data-zh="20 条实拍 · 39 条仿真 · 59 个 GIF">20 flight · 39 simulated · 59 GIFs</span></p>
+  <div><p class="eyebrow"><span class="tick"></span><span data-zh="20 条实拍 · 39 条仿真">20 flight · 39 simulated</span><span id="gif-total"></span></p>
   <h1 data-zh="下降序列">Descent sequences</h1></div>
   <div class="actions"><a class="btn rim" href="./downloads/sequences.csv" download data-zh="序列表 CSV ↓">Sequence CSV ↓</a><a class="btn solid" href="./downloads/DescentAtlas-SequenceKit.zip" download data-zh="评测工具包 ↓">Evaluation kit ↓</a></div>
  </div>
- <p class="description" data-zh="一次下降对应一条序列和一个 GIF。共 20,447 幅影像。58 条有可评分参考，MASCOT 仅含影像。切换相机流时保留这次下降的全局帧号。">One sequence and one GIF per descent, covering 20,447 images. 58 descents have scorable references. MASCOT has images only. Camera filters preserve the event frame index.</p>
+ <p class="description" data-zh="59 条下降序列共 20,447 幅影像。每条序列保留完整帧序，不同镜头分开预览。58 条有可评分参考，MASCOT 仅含影像。">The 59 descents contain 20,447 images. Each sequence keeps its original frame order, with separate previews by camera. 58 descents have scorable references. MASCOT has images only.</p>
  <noscript>Enable JavaScript to browse frames. The CSV and ZIP downloads work without JavaScript.</noscript>
  <div class="filters">
   <div id="scope" role="group" aria-label="Subset">
@@ -58,8 +58,18 @@
    <h2 id="clip-name"></h2>
    <p id="spec"></p>
    <section id="movie">
-    <div class="film-mat"><img id="anim" alt="Descent sequence"></div>
-    <div class="movie-action"><button type="button" id="play"></button><span id="gif-count"></span><a id="savegif" download>GIF ↓</a></div>
+    <div class="film-mat">
+   <div class="view-panel">
+    <div class="view-head">
+     <span id="view-label" data-zh="GIF 镜头 / 模式">GIF camera / mode</span>
+     <select id="view-select" aria-labelledby="view-label" aria-describedby="view-info" hidden></select>
+     <strong id="view-single" hidden></strong>
+    </div>
+    <div id="view-info" role="status" aria-atomic="true"><span id="view-source"></span><span id="view-range"></span></div>
+   </div>
+     <img id="anim" alt="">
+    </div>
+    <div class="movie-action"><button type="button" id="play" aria-controls="anim"></button><span id="gif-count" role="status"></span><a id="savegif" download>GIF ↓</a></div>
     <p class="note" id="movie-note"></p>
    </section>
    <div class="plot" id="plot">
@@ -95,7 +105,7 @@
   <div>
    <section><h3 data-zh="每次下降只计一次">One descent per event</h3><p data-zh="嫦娥三至六号每项各一条。毅力号的两路相机与蓝色幽灵一号的六路相机分别记录同一次下降。隼鸟二号的多次进近和 OSIRIS-REx 的彩排、采样则分开保存。">Each Chang’e landing is one descent. The two Perseverance cameras share one event, as do the six Blue Ghost cameras. Separate Hayabusa2 approaches and OSIRIS-REx rehearsals and sampling runs have individual entries.</p></section>
    <section><h3 data-zh="采集顺序与时间">Order and time</h3><p data-zh="横轴按帧序排列。悬停、转向或可见地形变化都可能让光轴深度短暂增加。并列时标不补插秒数。仿真双目左右影像共享同一时刻。">The horizontal axis follows frame order. Hovering, turning or changing terrain can increase optical depth. No times are interpolated between tied labels. A simulated stereo pair shares one instant.</p></section>
-   <section><h3 data-zh="区分预览与评测">Preview and evaluation</h3><p data-zh="每个 GIF 从记录首帧到末帧，长序列抽帧显示。曲线按原始相机流区分，空缺处没有有效深度。默认只评测候选帧，旧的严格窗口保留为可选筛选条件。实拍深度可能与位姿共享控制信息。">Each GIF spans the first to last observation, with long sequences sampled. Each curve represents one stream. Gaps mark missing depth. The default scoring mask selects eligible frames. Optional strict windows are retained. Flight depth and pose may share control data.</p></section>
+   <section><h3 data-zh="区分预览与评测">Preview and evaluation</h3><p data-zh="每个 GIF 只从同一相机、模式和画幅中取帧。双目仿真的 PORT 和 STARBOARD 各自展示本侧影像与深度。曲线保留各路记录，切换预览不改变评测范围。默认只评测候选帧，也可选择严格窗口。实拍深度与位姿可能共享控制信息。">Each GIF uses one camera, mode and frame size. Stereo simulations show PORT and STARBOARD separately, each with its own depth. The plot retains all streams. Switching previews leaves the evaluation set unchanged. Scoring uses eligible frames by default, with optional strict windows. Flight depth and pose may share control data.</p></section>
   </div>
  </section>
 </main>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DescentAtlas · Lunar and Martian descent sequences</title>
-<meta name="description" content="Explore lunar and Martian descent with Chang’e, Perseverance and eight other missions. View 3D relief, metric depth and 59 descents and 59 GIF previews.">
+<meta name="description" content="Explore lunar and Martian descent with Chang’e, Perseverance and eight other missions. View 3D relief, metric depth and camera-specific GIFs for 59 descents.">
 <meta name="theme-color" content="#faf9f5">
 <meta property="og:title" content="DescentAtlas">
 <meta property="og:description" content="From lunar farside craters to Jezero. Browse 59 descent sequences, 24,504 frame records and joint image, depth and pose examples.">
@@ -13,15 +13,15 @@
 <meta property="og:image:alt" content="DescentAtlas and the lunar farside terrain from Chang’e 6 LCAM-1 frame 0416">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./stage.css">
+<link rel="stylesheet" href="./stage.css?v=20261231a">
 <script>document.documentElement.className='js'</script>
 <script defer src="./assets/coverage.js"></script>
 <script defer src="./assets/frames.js"></script>
 <script defer src="./app.js"></script>
 <script defer src="./assets/moon-relief.js"></script>
 <script defer src="./assets/relief.js"></script>
-<script defer src="./assets/films.js"></script>
-<script defer src="./movies.js"></script>
+<script defer src="./assets/films.js?v=20261231a"></script>
+<script defer src="./movies.js?v=20261231a"></script>
 <script defer src="./terrain.js"></script>
 <style>
 .gallery-jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 19px}
@@ -117,23 +117,32 @@
  <div><dt data-zh="影像总数">All images</dt><dd>24,504</dd></div>
 </dl></div>
 <section class="wrap block" id="clips">
- <div class="sec-head"><div><p class="eyebrow"><b>01</b><span data-zh="59 个 GIF 预览">59 GIF previews</span></p><h2 data-zh="从高处接近地表">Approaching the surface</h2></div>
+ <div class="sec-head"><div><p class="eyebrow"><b>01</b><span data-zh="59 条下降序列">59 descents</span></p><h2 data-zh="从高处接近地表">Approaching the surface</h2></div>
  <a class="link" data-sequences="" href="./sequences.html"><span data-zh="浏览全部 59 条序列">All 59 sequences</span> <svg class="ic"><use href="#arr"/></svg></a></div>
 <div class="gallery-jump">
-<a class="gallery-primary" data-gifs="all" href="./gifs.html"><span data-zh="浏览全部 59 条动图">View all 59 GIFs</span></a>
-<a data-gifs="moon" href="./gifs.html?group=moon"><span data-zh="月球实拍">Moon · real</span><b>6</b></a>
-<a data-gifs="mars" href="./gifs.html?group=mars"><span data-zh="火星实拍">Mars · real</span><b>2</b></a>
-<a data-gifs="asteroids" href="./gifs.html?group=asteroids"><span data-zh="小天体实拍">Asteroids · real</span><b>12</b></a>
-<a data-gifs="sim" href="./gifs.html?group=sim"><span data-zh="仿真">Simulation</span><b>39</b></a>
-<a style="color:#fff;background:#a44823;grid-column:1/-1" data-pilot href="./simulation.html"><span data-zh="新增试验 · 9 条多传感器仿真 ↗">New pilot · 9 sensor simulations ↗</span></a>
+<a class="gallery-primary" data-gifs="all" href="./gifs.html"><span data-zh="全部镜头">All views</span><b id="gif-total">120 GIFs</b></a>
+<a data-gifs="moon" href="./gifs.html?group=moon"><span data-zh="月球实拍">Moon · real</span><b>22</b></a>
+<a data-gifs="mars" href="./gifs.html?group=mars"><span data-zh="火星实拍">Mars · real</span><b>3</b></a>
+<a data-gifs="asteroids" href="./gifs.html?group=asteroids"><span data-zh="小天体实拍">Asteroids · real</span><b>43</b></a>
+<a data-gifs="sim" href="./gifs.html?group=sim"><span data-zh="仿真">Simulation</span><b>52</b></a>
+<a style="color:#fff;background:#a44823;grid-column:1/-1" data-pilot href="./simulation.html"><span data-zh="多传感器仿真 · 9 条轨迹，54 个 GIF ↗">Multisensor pilot · 9 flights, 54 GIFs ↗</span></a>
 </div>
  <div class="film-shell" data-player>
- <p class="film-intro" data-zh="一次下降对应一条序列和一个 GIF。嫦娥三至六号各一条。相机切换、悬停和短暂的深度回升都保留在原序列内。">Each descent has one sequence and one GIF. Chang’e 3 through 6 have one each. Camera changes, hovering and brief increases in depth remain in order.</p>
+ <p class="film-intro" data-zh="嫦娥三至六号各有一条下降序列。先选一次下降，再选镜头。每个 GIF 全程使用同一相机、模式和画幅，原序列保留所有相机记录。">Choose a descent, then a camera. Each GIF keeps one camera, mode and image size throughout. The full sequence retains all camera records, with one descent for each Chang’e landing.</p>
  <div class="film-list" id="film-list" role="group" aria-label="Sequence previews"></div>
  <div class="film">
   <figure class="film-stage">
-   <img id="film-img" loading="lazy" width="746" height="446" src="./assets/clips/CE6.png" alt="Chang’e 6 · LCAM · 510 frames">
-   <figcaption><button class="play-key" id="play-clip" type="button"></button><span id="sample-count"></span><a id="get-gif" download href="./assets/clips/CE6.gif">GIF ↓</a></figcaption>
+   <div class="view-panel">
+    <div class="view-head">
+     <span id="view-label" data-zh="GIF 镜头 / 模式">GIF camera / mode</span>
+     <select id="view-select" aria-labelledby="view-label" aria-describedby="view-info" hidden></select>
+     <strong id="view-single" hidden></strong>
+    </div>
+    <div id="view-info" role="status" aria-atomic="true"><span id="view-source"></span><span id="view-range"></span></div>
+   </div>
+   <img id="film-img" alt="">
+   <noscript><img src="./assets/clips/CE6.png?v=20261231a" alt="Chang’e 6 · LCAM-1"></noscript>
+   <figcaption><button class="play-key" id="play-clip" type="button" aria-controls="film-img"></button><span id="sample-count" role="status"></span><a id="get-gif" download href="./assets/clips/CE6.gif?v=20261231a">GIF ↓</a></figcaption>
   </figure>
   <div class="film-facts">
    <div class="eyebrow" id="clip-world"></div>
@@ -256,8 +265,8 @@
    <div class="tile"><svg id="curve-thumb" viewBox="0 0 384 176" aria-hidden="true"></svg></div>
    <div class="dl-meta"><span data-zh="序列与评测">Evaluation</span> / 59</div>
    <h3 data-zh="下降序列评测工具包">Descent sequence kit</h3>
-   <p data-zh="含 20,447 帧的顺序、每条序列的 GIF 取帧表、目录生成和评测脚本。58 条有可评分参考，MASCOT 仅含影像。生成完整序列需要本地科学库。">Includes 20,447 ordered records, GIF frame mappings and evaluation scripts. 58 descents have scorable references. MASCOT has images only. Building full folders requires the research archive.</p>
-   <a class="dl" href="./downloads/DescentAtlas-SequenceKit.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载评测工具">Get sequence kit</span><span class="file">ZIP · 3.18 MB</span></a>
+   <p data-zh="含 20,447 帧的顺序、各镜头的 GIF 取帧表、目录生成和评测脚本。58 条有可评分参考，MASCOT 仅含影像。生成完整序列需要本地科学库。">Includes 20,447 ordered records, per-camera GIF frame mappings and evaluation scripts. 58 descents have scorable references. MASCOT has images only. Building full folders requires the research archive.</p>
+   <a class="dl" href="./downloads/DescentAtlas-SequenceKit.zip" download><svg class="ic"><use href="#down"/></svg><span data-zh="下载评测工具">Get sequence kit</span><span class="file">ZIP</span></a>
   </article>
   <article>
    <div class="tile"><img src="./assets/jezero.webp" loading="lazy" alt="Jezero crater, Mars"><img src="./assets/jezero-z.png" loading="lazy" alt="Optical-axis reference depth"></div>

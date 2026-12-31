@@ -2,9 +2,9 @@
 
 **Depth and Pose for Lunar Descent, Mars Landings and Asteroid Approaches**
 
-[Project page](https://houchenfeng.github.io/DescentAtlas/) · [All 59 GIFs](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=en) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
+[Project page](https://houchenfeng.github.io/DescentAtlas/) · [120 camera GIFs](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=en) · [59 descent events](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=en) · [Frame catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) · [Data paper](paper/DescentAtlas.pdf) · [Chinese guide](paper/DescentAtlas-Guide-zh.pdf) · [BibTeX](paper/DescentAtlas.bib) · [中文说明](README.zh-CN.md)
 
-The [multisensor pilot gallery](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=en) shows nine simulated descents at the Chang’e 6, Perseverance and OSIRIS-REx sites. Each site includes a registered pose replay, a vertical approach and a lateral divert. Three illumination settings share geometry. The pilot is separate from the 59 sequences in v1.0. Simulated depth describes the rendered terrain and cannot independently validate flight observations.
+The [multisensor pilot gallery · 9 flights, 54 camera GIFs](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=en) covers Chang’e 6, Perseverance and OSIRIS-REx terrain. Each site includes a registered pose replay, a vertical approach and a lateral divert. Each of six cameras retains all 72 instants under mission illumination. The pilot is separate from the 59 descents in v1.0. Its depth describes the simulated scene and cannot independently validate flight observations. See the [pilot frame manifest](downloads/pilot-gif-frames.json).
 
 ![Lunar surface from the Chang’e 6 landing camera](assets/overview.jpg)
 
@@ -26,14 +26,14 @@ The [full catalogue](https://houchenfeng.github.io/DescentAtlas/catalogue.html) 
 
 ## Explore imagery and depth
 
-Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RDC frame 03240 on the homepage. Both keep a **1:1 horizontal-to-vertical scale**. The [59 GIFs](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=en#gifs-en) include each event’s first and last observations, with 1,271 display frames drawn from 1,505 images. Single-view previews show the image and available depth side by side. Stereo previews show both views and left-camera depth. MASCOT shows images only. Brightness and playback timing are adjusted for display. Depth colours span each frame’s 1st–99th percentiles of valid depth. See the [frame mapping](downloads/gif-frames.json).
+Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RDC frame 03240 on the homepage. Both keep a **1:1 horizontal-to-vertical scale**. Each of the [120 camera GIFs](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=en#gifs-en) keeps one descent, one stream, one mode, one resolution and one filter. Each stereo partner has its own depth. 114 retain every frame. The main cameras of Chang’e 3–6, Mars 2020 and Curiosity use ordered samples including both endpoints. Playback is retimed. Depth scales span the valid 1st to 99th percentiles per frame. See the [frame map](downloads/gif-frames.json).
 
 ## Public downloads
 
 | File | Contents | MB |
 | --- | --- | ---: |
 | [Catalogue](downloads/DescentAtlas-v1.0-catalog.zip) | 24,504 rows, 41 fields, stream and source tables, lookup and validation code | 3.00 |
-| [Sequence kit](downloads/DescentAtlas-SequenceKit.zip) | 59 events, frame order, optional windows, folder builder and evaluators | 3.18 |
+| [Sequence kit](downloads/DescentAtlas-SequenceKit.zip) | 59 events, frame order, optional windows, folder builder and evaluators | 3.51 |
 | [Chang’e 6](downloads/DescentAtlas-Real-CE6.zip) | LCAM-1 0416, 2,352 × 1,728 monochrome, reference depth, mask, calibration, pose and source ID | 13.97 |
 | [Lunar simulation](downloads/DescentAtlas-Sim-L17b.zip) | Apollo 17 terrain, L17b port views 032–034, test split | 11.74 |
 | [Mars 2020](downloads/DescentAtlas-Real-M20.zip) | RDC 03240, RGB, reference depth, mask, calibration, pose and source ID | 6.29 |

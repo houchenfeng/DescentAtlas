@@ -2,9 +2,9 @@
 
 **月球下降、火星着陆与小行星进近的影像、深度和相机位姿**
 
-[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [全部 59 个 GIF](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
+[中文官网](https://houchenfeng.github.io/DescentAtlas/?lang=zh) · [主库 120 个 GIF](https://houchenfeng.github.io/DescentAtlas/gifs.html?lang=zh) · [59 次下降事件](https://houchenfeng.github.io/DescentAtlas/sequences.html?event=CE6&lang=zh) · [逐帧目录](https://houchenfeng.github.io/DescentAtlas/catalogue.html?lang=zh) · [中文图解指南](paper/DescentAtlas-Guide-zh.pdf) · [英文论文与附录](paper/DescentAtlas.pdf) · [BibTeX](paper/DescentAtlas.bib) · [英文说明](README.md)
 
-[多传感器仿真试验 · 9 个 GIF](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=zh)单独展示嫦娥六号、毅力号和 OSIRIS-REx 三个任务区域的合成视图。每处含配准轨迹回放、垂直下降和侧向机动。三种日照共用几何。试验数据与 v1.0 的 59 条序列分开统计。光轴深度对应仿真场景，不构成实拍的独立真值。
+[多传感器仿真 · 9 条航迹，54 个独立 GIF](https://houchenfeng.github.io/DescentAtlas/simulation.html?lang=zh)以嫦娥六号、毅力号和 OSIRIS-REx 三处任务区域的地形为基础。每处包含轨迹回放、垂直下降、侧向机动。单目、双目左右、鱼眼、运动相机和事件相机各保留全部 72 个时刻。预览采用任务光照。试验数据与 v1.0 的 59 次下降分开统计。仿真深度不能作为实拍的独立测距真值。可下载[逐帧清单](downloads/pilot-gif-frames.json)。
 
 ![嫦娥六号降落相机拍摄的月面](assets/overview.jpg)
 
@@ -26,14 +26,14 @@
 
 ## 浏览影像和深度
 
-首页可旋转查看嫦娥六号 0416 与火星 2020 RDC 03240 的三维地形，两者均固定为 **1:1 等比例**。[59 条动图](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=zh#gifs-zh)每次事件一条，覆盖首尾，共从 1,505 张影像生成 1,271 个画面。单目左图右深度，双目展示左右图和左目深度，MASCOT 仅展示影像。预览会调节亮度和播放节奏，深度色标按逐帧有效值的第 1 至第 99 百分位设置。详见[动图取帧表](downloads/gif-frames.json)。
+首页可旋转查看嫦娥六号 0416 与火星 2020 RDC 03240 的三维地形，保持 **1:1 等比例**。主库的 [120 个 GIF](https://houchenfeng.github.io/DescentAtlas/sources.html?lang=zh#gifs-zh) 按相机、模式、分辨率和波段分别生成，每个 GIF 只显示一次下降中的一路影像。左右目独立显示各自深度。114 条保留全部帧。嫦娥三至六号、火星 2020、好奇号的主镜头按序抽帧，覆盖各自首尾。播放节奏只用于预览，色标对应本帧有效光轴深度的第 1 至第 99 百分位。详见[动图取帧表](downloads/gif-frames.json)。
 
 ## 公开下载
 
 | 文件 | 内容 | MB |
 | --- | --- | ---: |
 | [逐帧目录](downloads/DescentAtlas-v1.0-catalog.zip) | 全部 24,504 帧、41 列、相机流与来源、离线核验和检索 | 3.00 |
-| [下降序列评测工具包](downloads/DescentAtlas-SequenceKit.zip) | 59 次事件、逐帧顺序、可选窗口、目录生成与评测脚本 | 3.18 |
+| [下降序列评测工具包](downloads/DescentAtlas-SequenceKit.zip) | 59 次事件、逐帧顺序、可选窗口、目录生成与评测脚本 | 3.51 |
 | [嫦娥六号实拍](downloads/DescentAtlas-Real-CE6.zip) | LCAM-1 0416，2,352 × 1,728 单色图、参考深度、掩码、标定、位姿与原始产品号 | 13.97 |
 | [月球仿真](downloads/DescentAtlas-Sim-L17b.zip) | 阿波罗 17 号着陆区地形，L17b 左目连续 032–034，测试集 | 11.74 |
 | [火星 2020 实拍](downloads/DescentAtlas-Real-M20.zip) | RDC 03240，RGB、参考深度、掩码、标定、位姿与原始产品号 | 6.29 |
