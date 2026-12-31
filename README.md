@@ -32,7 +32,7 @@ Rotate the lunar and Martian terrain for Chang’e 6 frame 0416 and Mars 2020 RD
 
 ## Archive and selection guide
 
-**[Download and user guide](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en)** · [Complete inventory](downloads/DescentAtlas-archives.csv) · [Offline guide](downloads/Guide.en.md) · [Python reader](downloads/inspect_descent.py)
+**[Download and user guide](https://houchenfeng.github.io/DescentAtlas/download.html?lang=en)** · [Complete inventory](downloads/DescentAtlas-archives.csv) · [Bilingual quick reference](paper/DescentAtlas-Quickstart.pdf) · [Offline guide](downloads/Guide.en.md) · [Python reader](downloads/inspect_descent.py)
 
 Public access to the Beihang Drive archive is pending. The small website downloads are available now.
 

@@ -32,7 +32,7 @@
 
 ## 完整库与选卷指南
 
-**[下载与使用指南](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh)** · [全部文件清单](downloads/DescentAtlas-archives.csv) · [离线说明](downloads/Guide.zh-CN.md) · [Python 读取脚本](downloads/inspect_descent.py)
+**[下载与使用指南](https://houchenfeng.github.io/DescentAtlas/download.html?lang=zh)** · [全部文件清单](downloads/DescentAtlas-archives.csv) · [双语速查表](paper/DescentAtlas-Quickstart.pdf) · [离线说明](downloads/Guide.zh-CN.md) · [Python 读取脚本](downloads/inspect_descent.py)
 
 北航网盘整库外链待开放，网站小包已可直接下载。
 

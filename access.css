@@ -211,3 +211,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .da-data-link{display:block;align-self:flex-start;margin-top:11px;padding-top:9px;border-top:1px solid #d2dad4;font-weight:730;font-size:13px;line-height:1.5;color:#115953;text-decoration:none;overflow-wrap:anywhere}.da-data-link:hover{text-decoration:underline;text-underline-offset:4px}
 .da-page h1 span{color:var(--ink)}.da-total small{margin-left:7px}.da-page summary{display:flex;align-items:center;gap:14px;justify-content:space-between}.da-page summary:after{content:"+";margin-left:auto;font:600 19px var(--mono);color:var(--teal)}.da-page details[open] summary:after{content:"−"}.da-picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.da-picked button{padding:4px 8px;border-radius:5px;border:1px solid #c6d5cd;background:#fafbf6;color:#1d4946;font:600 12px/1.5 var(--mono)}.da-picked button:hover{background:#fff}
+.da-handbook{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+@media(max-width:830px){#download .sec-head{flex-wrap:wrap;align-items:flex-start;gap:16px}.da-handbook{gap:8px 14px}}
